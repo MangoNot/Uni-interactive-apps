@@ -327,11 +327,24 @@
     </div>
   </div>
 
+  <!-- RESTART QUIZ CONFIRMATION MODAL -->
+  <div id="restart-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 drawer-backdrop">
+    <div class="modal-surface rounded-2xl w-full max-w-xs overflow-hidden text-center p-6">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 id="restart-title" class="text-lg font-bold mb-1">إعادة هذا الاختبار؟</h3>
+      <p id="restart-desc" class="text-xs muted-text mb-5">سيتم مسح تقدمك الحالي في هذا الاختبار.</p>
+      <div class="flex items-center justify-center gap-2.5">
+        <button id="restart-cancel-btn" class="zine-btn flex-1 py-2.5 px-3 font-bold text-sm">إلغاء</button>
+        <button id="restart-confirm-btn" class="zine-btn flex-1 py-2.5 px-3 font-bold text-sm" style="background:#F97316; color:#fff;">↺ إعادة</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 // ============================================================
 // STATE & SAFE PERSISTENCE
 // ============================================================
-const STORAGE_KEY = 'mindlab_cct_v3';
+const STORAGE_KEY = 'mindlab_cct_v4';
 const state = {
   lang: 'ar',
   dark: false,
@@ -1455,11 +1468,26 @@ function setQuizFilter(f) {
   playSfx('click');
   renderQuiz();
 }
-function restartQuiz() {
+function doRestartQuiz() {
+  closeRestartModal();
   clearQuizProgress();
   buildQuizPool();
   playSfx('click');
   renderQuiz();
+}
+function restartQuiz() {
+  if (state.quizDone) { doRestartQuiz(); return; }
+  document.getElementById('restart-title').textContent = T('Restart this quiz?', 'إعادة هذا الاختبار؟');
+  document.getElementById('restart-desc').textContent = T('Your current progress for this quiz will be cleared.', 'سيتم مسح تقدمك الحالي في هذا الاختبار.');
+  document.getElementById('restart-cancel-btn').textContent = T('Cancel', 'إلغاء');
+  document.getElementById('restart-confirm-btn').textContent = T('↺ Restart', '↺ إعادة');
+  const rm = document.getElementById('restart-modal');
+  rm.classList.remove('hidden'); rm.classList.add('flex');
+  playSfx('click');
+}
+function closeRestartModal() {
+  const rm = document.getElementById('restart-modal');
+  if (rm) { rm.classList.add('hidden'); rm.classList.remove('flex'); }
 }
 function renderQuiz() {
   const list = state.quizPool;
@@ -1468,7 +1496,7 @@ function renderQuiz() {
   const filterRow = `<div class="flex flex-wrap items-center justify-between gap-2 mb-3 py-1 px-0.5">
     <div class="flex flex-wrap items-center gap-1.5">${['ALL','L01','L02','L03','L07','L08'].map(f =>
       `<button onclick="setQuizFilter('${f}')" class="pill-tab px-2.5 py-1 text-[11px] font-bold ${state.quizFilter===f?'active':''}" style="${state.quizFilter===f?`background:${color}; color:#fff;`:''}">${f==='ALL'?T('ALL','الكل'):f}</button>`).join('')}</div>
-    <button onclick="restartQuiz()" class="zine-btn px-2.5 py-1 text-[11px] font-bold shrink-0" title="${T('Restart quiz','إعادة الاختبار')}">${T('↺ Restart','↺ إعادة')}</button>
+    <button onclick="restartQuiz()" class="zine-btn px-2.5 py-1 text-[11px] font-bold shrink-0" style="background:#F97316; color:#fff;" title="${T('Restart quiz','إعادة الاختبار')}">${T('↺ Restart','↺ إعادة')}</button>
   </div>`;
   if (!list.length) {
     body.innerHTML = filterRow + `<div class="text-center py-6 muted-text text-sm">${T('No questions for this lecture filter.','لا توجد أسئلة لهذا التصنيف.')}</div>`;
@@ -1485,7 +1513,7 @@ function renderQuiz() {
     body.innerHTML = filterRow + `<div class="text-center py-4">
       <div class="text-5xl mb-2">${state.quizScore / list.length >= 0.75 ? '🏆' : '🧠'}</div>
       <div class="text-2xl font-bold mb-1">${state.quizScore} / ${list.length}</div>
-      <button onclick="restartQuiz()" class="zine-btn px-5 py-2 mt-2 font-bold text-sm" style="background:${color}; color:#fff;">${T('Play Again','العب مجدداً')}</button>
+      <button onclick="doRestartQuiz()" class="zine-btn px-5 py-2 mt-2 font-bold text-sm" style="background:${color}; color:#fff;">${T('Play Again','العب مجدداً')}</button>
       ${missedHtml}
     </div>`;
     return;
@@ -1573,6 +1601,8 @@ document.getElementById('home-monster-btn').onclick = () => openDiffMenu('monste
 document.getElementById('home-boss-btn').onclick = () => openDiffMenu('boss');
 document.getElementById('home-bonus-btn').onclick = () => openQuiz('bonus', 'std');
 document.getElementById('diff-close').onclick = closeDiffMenu;
+document.getElementById('restart-cancel-btn').onclick = closeRestartModal;
+document.getElementById('restart-confirm-btn').onclick = doRestartQuiz;
 document.getElementById('home-search-btn').onclick = () => { document.getElementById('cheat-modal').classList.remove('hidden'); document.getElementById('cheat-modal').classList.add('flex'); renderCheat(); };
 document.getElementById('show-more-btn').onclick = () => { state.showExplainer = true; markVisited(0); playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 document.getElementById('back-home-btn').onclick = () => { state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -1587,9 +1617,10 @@ document.addEventListener('keydown', (e) => {
     document.getElementById('quiz-modal').classList.add('hidden');
     document.getElementById('quiz-modal').classList.remove('flex');
     closeDiffMenu();
+    closeRestartModal();
   }
 });
-['cheat-modal', 'quiz-modal', 'diff-modal'].forEach(id => {
+['cheat-modal', 'quiz-modal', 'diff-modal', 'restart-modal'].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener('click', (e) => {
     if (e.target === el) { el.classList.add('hidden'); el.classList.remove('flex'); }
