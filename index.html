@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -333,7 +333,7 @@
 // ============================================================
 const STORAGE_KEY = 'mindlab_cct_v3';
 const state = {
-  lang: 'en',
+  lang: 'ar',
   dark: false,
   sound: true,
   chapter: 0,
@@ -376,7 +376,7 @@ try {
     const parsed = JSON.parse(saved);
     if (parsed && typeof parsed === 'object') {
       Object.assign(state, {
-        lang: parsed.lang === 'ar' ? 'ar' : 'en',
+        lang: parsed.lang === 'en' ? 'en' : 'ar',
         dark: !!parsed.dark,
         sound: parsed.sound !== false,
         visited: parsed.visited || {},
