@@ -732,7 +732,7 @@ const SLIDE_DECK_META = [
     { en: 'Mind Map vs Mood Board', ar: 'الذهنية مقابل لوحة الإلهام', req: [] },
     { en: '8 Thinking Maps', ar: 'خرائط التفكير الثماني', req: ['lab8'] },
     { en: '13 Exam Verbs', ar: '13 فعلاً من أفعال الامتحان', req: ['lab8v'] },
-    { en: '6 Pre-Exam Essay Prompts', ar: 'أسئلة قبل ما تدخل اللجنة', req: [] }
+    { en: '6 Quick Pre-Exam Checks', ar: 'مراجعة سريعة قبل ما تدخل اللجنة', req: [] }
   ]
 ];
 function getSlideIdx(chIdx) {
@@ -765,6 +765,7 @@ function goSlide(sIdx) {
     if (miss.length) jumpToCheckpoint(miss[0].sel);
     return;
   }
+  if (typeof stopSlideAudio === 'function') stopSlideAudio();
   state.chSlide[chIdx] = sIdx;
   saveState();
   playSfx('click');
@@ -818,12 +819,44 @@ function ackNextSlide() {
     }
   }
 }
+function getSlideAudioSrc(chIdx, sIdx) {
+  if (chIdx === 2 && sIdx === 1) return null; // CH3 S2 keeps WhatsApp voice note
+  return `audio/slides/ch${chIdx + 1}-s${sIdx + 1}-ar.mp3`;
+}
+function renderSlideAudioBar(ch, sIdx) {
+  const audioSrc = getSlideAudioSrc(ch.id, sIdx);
+  if (!audioSrc) return '';
+  const isPlayingThis = slideAudioObj && !slideAudioObj.paused && slideAudioSrc === audioSrc;
+  return `<div class="slide-audio-bar mb-3 pb-2.5 flex items-center gap-2.5" dir="ltr" style="border-bottom:1.5px dashed var(--border);">
+    <button type="button" id="sa-play-btn" onclick="toggleSlideAudio('${audioSrc}')" aria-label="Play slide explanation" class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold cursor-pointer transition-transform hover:scale-105" style="background:${ch.color}; color:#fff; border:2px solid var(--border);">${isPlayingThis ? '⏸' : '▶'}</button>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-2 text-[11px] font-bold mb-1">
+        <span dir="${state.lang === 'ar' ? 'rtl' : 'ltr'}" class="truncate">🎧 ${T('Listen to Slide (AR)', 'استمع لشرح الشريحة')}</span>
+        <span id="sa-time" class="font-mono-label text-[10px] muted-text shrink-0">0:00</span>
+      </div>
+      <div id="sa-track" onclick="seekSlideAudio(event)" class="w-full h-2 rounded-full overflow-hidden cursor-pointer" style="background:var(--surface-2); border:1px solid var(--border);">
+        <div id="sa-prog" style="width:0%; height:100%; background:${ch.color}; transition:width 0.1s linear;"></div>
+      </div>
+    </div>
+    <button type="button" id="sa-speed-btn" onclick="cycleSlideAudioSpeed()" class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 cursor-pointer" style="background:var(--surface-2); color:var(--ink); border:1.5px solid var(--border);">${slideAudioSpeed}x</button>
+  </div>
+  <div id="sa-err" class="hidden text-[10px] font-bold mb-2" style="color:#DC2626;">${T('Upload audio/slides/ folder next to index.html on GitHub Pages.', 'ارفع مجلد audio/slides/ بجانب الملف على GitHub Pages لتشغيل الصوت.')}</div>`;
+}
+function injectAudioIntoCard(html, barHtml) {
+  if (!barHtml) return html;
+  const idx = html.indexOf('zine-card');
+  if (idx === -1) return html;
+  const gt = html.indexOf('>', idx);
+  if (gt === -1) return html;
+  return html.slice(0, gt + 1) + barHtml + html.slice(gt + 1);
+}
 function renderSlideDeck(ch, headerHtml, slideBodies) {
   const sIdx = Math.min(getSlideIdx(ch.id), slideBodies.length - 1);
+  const bodyHtml = injectAudioIntoCard(slideBodies[sIdx], renderSlideAudioBar(ch, sIdx));
   return `
     ${headerHtml}
     <div id="active-slide" class="pop-in" data-ch="${ch.id}" data-slide="${sIdx}">
-      ${slideBodies[sIdx]}
+      ${bodyHtml}
     </div>
   `;
 }
@@ -1962,8 +1995,8 @@ function renderCh7() {
       </div>
     </div>`,
     `<div class="zine-card p-4 sm:p-5">
-      <h3 class="font-bold text-base mb-1.5">📝 ${T('6 Pre-Exam Essay Prompts', 'أسئلة قبل ما تدخل اللجنة')}</h3>
-      <p class="text-xs muted-text mb-3">${T('Tap each prompt to reveal the model exam answer checklist.', 'اضغط على كل سؤال لعرض الإجابة النموذجية المختصرة.')}</p>
+      <h3 class="font-bold text-base mb-1.5">📝 ${T('6 Quick Pre-Exam Checks', 'مراجعة سريعة قبل ما تدخل اللجنة')}</h3>
+      <p class="text-xs muted-text mb-3">${T('Tap each point to review the key concept before your exam.', 'اضغط على كل نقطة لمراجعة الخلاصة قبل الامتحان.')}</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         ${[
           ['1. Compare Inductive vs Deductive with a design example.','1. قارن بين الاستقرائي والاستنباطي بمثال من تخصصك.',
@@ -1991,7 +2024,7 @@ function renderCh7() {
               <span style="color:${open ? ch.color : 'var(--ink)'};">${T(q[0], q[1])}</span>
               <span class="shrink-0 text-[10px] font-mono-label px-1.5 py-0.5 rounded-full" style="background:var(--surface); border:1px solid var(--border);">${open ? '−' : '+'}</span>
             </div>
-            <div class="text-xs leading-relaxed ${open ? '' : 'muted-text'}">${open ? T(q[2], q[3]) : T('Tap to reveal model answer', 'اضغط لعرض الإجابة النموذجية')}</div>
+            <div class="text-xs leading-relaxed ${open ? '' : 'muted-text'}">${open ? T(q[2], q[3]) : T('Tap to reveal quick review', 'اضغط لعرض الخلاصة')}</div>
           </button>`;
         }).join('')}
       </div>
@@ -2061,10 +2094,12 @@ function render() {
 
   updatePagerUI();
   if (state.chapter === 2 && typeof updateVoiceNoteUI === 'function') updateVoiceNoteUI();
+  if (typeof updateSlideAudioUI === 'function') updateSlideAudioUI();
 }
 
 function goChapter(idx) {
   if (typeof vnAudioObj !== 'undefined' && vnAudioObj) { try { vnAudioObj.pause(); } catch (e) {} }
+  if (typeof stopSlideAudio === 'function') stopSlideAudio();
   if (idx < 0 || idx >= CHAPTERS.length) return;
   if (!isChapterUnlocked(idx)) {
     let blockCh = 0;
@@ -2446,6 +2481,88 @@ function handleQuizTimeout() {
   renderQuiz();
 }
 
+let slideAudioObj = null;
+let slideAudioSrc = '';
+let slideAudioSpeed = 1;
+const SA_SPEEDS = [1, 1.25, 1.5];
+
+function stopSlideAudio() {
+  if (slideAudioObj) { try { slideAudioObj.pause(); slideAudioObj.currentTime = 0; } catch (e) {} }
+  const btn = document.getElementById('sa-play-btn');
+  if (btn) btn.textContent = '▶';
+}
+function formatSaTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function updateSlideAudioUI() {
+  const aud = slideAudioObj;
+  const btn = document.getElementById('sa-play-btn');
+  const tEl = document.getElementById('sa-time');
+  const pEl = document.getElementById('sa-prog');
+  const spEl = document.getElementById('sa-speed-btn');
+  if (spEl) spEl.textContent = slideAudioSpeed + 'x';
+  if (!aud) return;
+  const expected = getSlideAudioSrc(state.chapter, getSlideIdx(state.chapter));
+  const active = expected && slideAudioSrc === expected;
+  if (btn) btn.textContent = (active && !aud.paused) ? '⏸' : '▶';
+  if (!active) return;
+  const dur = aud.duration || 0;
+  const cur = aud.currentTime || 0;
+  if (tEl) tEl.textContent = dur > 0 ? `${formatSaTime(cur)} / ${formatSaTime(dur)}` : formatSaTime(cur);
+  if (pEl && dur > 0) pEl.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+}
+function toggleSlideAudio(src) {
+  if (typeof vnAudioObj !== 'undefined' && vnAudioObj) { try { vnAudioObj.pause(); } catch (e) {} }
+  if (!slideAudioObj || slideAudioSrc !== src) {
+    stopSlideAudio();
+    slideAudioSrc = src;
+    slideAudioObj = new Audio(src);
+    slideAudioObj.preload = 'metadata';
+    slideAudioObj.playbackRate = slideAudioSpeed;
+    slideAudioObj.ontimeupdate = updateSlideAudioUI;
+    slideAudioObj.onloadedmetadata = updateSlideAudioUI;
+    slideAudioObj.onended = () => {
+      const btn = document.getElementById('sa-play-btn');
+      if (btn) btn.textContent = '▶';
+      const pEl = document.getElementById('sa-prog');
+      if (pEl) pEl.style.width = '0%';
+    };
+    slideAudioObj.onerror = () => {
+      const btn = document.getElementById('sa-play-btn');
+      const err = document.getElementById('sa-err');
+      if (btn) btn.textContent = '▶';
+      if (err) err.classList.remove('hidden');
+    };
+  }
+  if (slideAudioObj.paused) {
+    slideAudioObj.playbackRate = slideAudioSpeed;
+    const p = slideAudioObj.play();
+    if (p && p.catch) p.catch(() => {
+      const err = document.getElementById('sa-err');
+      if (err) err.classList.remove('hidden');
+    });
+  } else {
+    slideAudioObj.pause();
+  }
+  updateSlideAudioUI();
+}
+function seekSlideAudio(e) {
+  const wrap = document.getElementById('sa-track');
+  if (!wrap || !slideAudioObj || !slideAudioObj.duration) return;
+  const rect = wrap.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  slideAudioObj.currentTime = pct * slideAudioObj.duration;
+  updateSlideAudioUI();
+}
+function cycleSlideAudioSpeed() {
+  slideAudioSpeed = SA_SPEEDS[(SA_SPEEDS.indexOf(slideAudioSpeed) + 1) % SA_SPEEDS.length];
+  if (slideAudioObj) slideAudioObj.playbackRate = slideAudioSpeed;
+  const spEl = document.getElementById('sa-speed-btn');
+  if (spEl) spEl.textContent = slideAudioSpeed + 'x';
+  playSfx('click');
+}
+
 let vnSpeed = 1;
 const VN_SPEEDS = [1, 1.25, 1.5];
 let vnAudioObj = null;
@@ -2543,7 +2660,7 @@ function toggleBanksyShred() {
 // ============================================================
 // EVENT WIRING
 // ============================================================
-document.getElementById('home-btn').onclick = () => { state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+document.getElementById('home-btn').onclick = () => { if (typeof stopSlideAudio === 'function') stopSlideAudio(); state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 document.getElementById('lang-btn').onclick = () => { state.lang = state.lang === 'en' ? 'ar' : 'en'; saveState(); playSfx('click'); render(); };
 document.getElementById('theme-btn').onclick = () => { state.dark = !state.dark; saveState(); playSfx('click'); render(); };
 document.getElementById('sound-btn').onclick = () => { state.sound = !state.sound; saveState(); render(); };
@@ -2559,7 +2676,7 @@ document.getElementById('restart-confirm-btn').onclick = doRestartQuiz;
 document.getElementById('reset-cancel-btn').onclick = closeResetModal;
 document.getElementById('reset-confirm-btn').onclick = resetAllProgress;
 document.getElementById('show-more-btn').onclick = () => { state.showExplainer = true; markVisited(state.chapter); saveState(); playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-document.getElementById('back-home-btn').onclick = () => { state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+document.getElementById('back-home-btn').onclick = () => { if (typeof stopSlideAudio === 'function') stopSlideAudio(); state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 document.getElementById('quiz-close').onclick = () => { stopQuizTimer(); document.getElementById('quiz-modal').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('flex'); render(); };
 
 
