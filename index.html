@@ -274,27 +274,28 @@
       <div class="mb-3 flex justify-start">
         <button id="back-home-btn" class="zine-btn px-3 py-1.5 text-xs font-bold">← Back to Home</button>
       </div>
-    <!-- XP / Passport Banner -->
-    <div class="zine-card p-3 sm:p-4 mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg" style="background: var(--gold); color:#14171F; border:2px solid var(--border);">XP</div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="xp-label" class="font-bold text-sm sm:text-base">0 XP • 0 / 8 Stamps</span>
-            <span id="course-tag" class="font-mono-label text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full badge-accent">ACU • Fall 2026</span>
-          </div>
-          <div class="w-full max-w-xs h-2.5 rounded-full mt-1.5 overflow-hidden" style="background: var(--surface-2); border:1.5px solid var(--border);">
-            <div id="xp-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+    <!-- DECK 1: MERGED XP + CHAPTER STAMPS + SLIDE PROGRESS CARD -->
+    <div id="merged-progress-card" class="zine-card p-3 sm:p-4 mb-4">
+      <div class="flex items-center justify-between gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style="background: var(--gold); color:#14171F; border:2px solid var(--border);">XP</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="xp-label" class="font-bold text-xs sm:text-sm">0 XP • 0 / 8 Stamps</span>
+              <span id="course-tag" class="font-mono-label text-[10px] px-2 py-0.5 rounded-full badge-accent">ACU • Fall 2026</span>
+            </div>
+            <div class="w-full max-w-xs h-2 rounded-full mt-1 overflow-hidden" style="background: var(--surface-2); border:1.5px solid var(--border);">
+              <div id="xp-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+            </div>
           </div>
         </div>
+        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+          <div id="stamps-row" class="flex items-center gap-1 flex-wrap"></div>
+          <button id="reset-prog-btn" type="button" onclick="openResetModal()" class="zine-btn px-2.5 py-1 text-[10px] font-bold shrink-0" title="تصفير التقدم">↺ تصفير</button>
+        </div>
       </div>
-      <div class="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
-        <div class="flex items-center gap-1.5 flex-wrap"><div id="stamps-row" class="flex items-center gap-1.5 flex-wrap"></div><button id="reset-prog-btn" onclick="resetAllProgress()" class="zine-btn px-2 py-1 text-[10px] font-bold" title="تصفير التقدم">↺ تصفير</button></div>
-      </div>
+      <div id="stop-goal" class="mt-2.5 pt-2.5 text-xs sm:text-sm" style="border-top:1.5px dashed var(--border);"></div>
     </div>
-
-    <!-- CHAPTER CHECKPOINT BAR -->
-    <div id="stop-goal" class="zine-card p-3 sm:p-3.5 mb-4 text-xs sm:text-sm"></div>
 
     <!-- Dynamic View Container -->
     <div id="app-view" class="pop-in"></div>
@@ -347,6 +348,19 @@
       <div class="space-y-3">
         <button id="diff-easy-btn" class="zine-btn w-full py-4 px-5 font-bold text-lg" style="background:#00A878; color:#fff;">طالب عادي</button>
         <button id="diff-hard-btn" class="zine-btn w-full py-4 px-5 font-bold text-lg" style="background:#DC2626; color:#fff;">طالب متفوق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET ALL PROGRESS CONFIRMATION MODAL -->
+  <div id="reset-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 drawer-backdrop">
+    <div class="modal-surface rounded-2xl w-full max-w-xs overflow-hidden text-center p-6">
+      <div class="text-3xl mb-2">🗑️</div>
+      <h3 id="reset-modal-title" class="text-lg font-bold mb-1">تصفير كل التقدم؟</h3>
+      <p id="reset-modal-desc" class="text-xs muted-text mb-5">سيتم مسح جميع النقاط والأختام وحالة الشرائح والاختبارات المحفوظة.</p>
+      <div class="flex items-center justify-center gap-2.5">
+        <button id="reset-cancel-btn" type="button" class="zine-btn flex-1 py-2.5 px-3 font-bold text-sm">إلغاء</button>
+        <button id="reset-confirm-btn" type="button" class="zine-btn flex-1 py-2.5 px-3 font-bold text-sm" style="background:#DC2626; color:#fff;">↺ تأكيد التصفير</button>
       </div>
     </div>
   </div>
@@ -675,6 +689,7 @@ function updateCheckpointUI() {
 
 const SLIDE_DECK_META = [
   [
+    { en: 'What Is Thinking?', ar: 'يعني إيه تفكير أصلاً؟', req: [] },
     { en: 'Comic Opener', ar: 'مقدمة الكوميكس', req: [] },
     { en: '5 Supporting Studies', ar: '5 دراسات داعمة', req: [] },
     { en: 'Deductive vs Inductive Logic', ar: 'الاستنباطي مقابل الاستقرائي', req: ['ch0_ded', 'ch0_ind'] }
@@ -684,7 +699,8 @@ const SLIDE_DECK_META = [
     { en: '6 Stages of Thinking', ar: 'مراحل التفكير الست', req: [] },
     { en: 'Ways of Knowing', ar: 'مستويات التطور المعرفي', req: ['ch1_wok'] },
     { en: "Bloom's Pyramid", ar: 'هرم بلوم المعرفي', req: ['lab2'] },
-    { en: 'Existence Map & Brain', ar: 'خريطة الوجود والدماغ', req: [] },
+    { en: 'Existence Map & Criticism', ar: 'خريطة الوجود وأنواع النقد', req: [] },
+    { en: 'Left vs Right Brain', ar: 'الفص الأيسر مقابل الأيمن', req: [] },
     { en: 'Mondrian’s Trees', ar: 'أشجار بيت موندريان (Piet Mondrian)', req: [] }
   ],
   [
@@ -954,16 +970,23 @@ const TF_QUIZ = [{"num": 1, "lec": "L01", "qEn": "Guilford's (1950) study conclu
 // UI HELPERS
 // ============================================================
 let resetArmed = false;
+function openResetModal() {
+  document.getElementById('reset-modal-title').textContent = T('Reset all progress?', 'تصفير كل التقدم؟');
+  document.getElementById('reset-modal-desc').textContent = T('This clears all XP, chapter stamps, slide progress, and saved quiz scores.', 'سيتم مسح جميع النقاط والأختام وحالة الشرائح والاختبارات المحفوظة.');
+  document.getElementById('reset-cancel-btn').textContent = T('Cancel', 'إلغاء');
+  document.getElementById('reset-confirm-btn').textContent = T('↺ Reset All', '↺ تأكيد التصفير');
+  const rm = document.getElementById('reset-modal');
+  rm.classList.remove('hidden'); rm.classList.add('flex');
+  playSfx('click');
+}
+function closeResetModal() {
+  const rm = document.getElementById('reset-modal');
+  if (rm) { rm.classList.add('hidden'); rm.classList.remove('flex'); }
+}
 function resetAllProgress() {
-  const btn = document.getElementById('reset-prog-btn');
-  if (!resetArmed) {
-    resetArmed = true;
-    if (btn) { btn.textContent = T('Sure?','تأكيد؟'); btn.style.background = '#DC2626'; btn.style.color = '#fff'; }
-    setTimeout(() => { resetArmed = false; if (btn) { btn.textContent = T('↺ Reset','↺ تصفير'); btn.style.background = ''; btn.style.color = ''; } }, 3500);
-    return;
-  }
+  closeResetModal();
   resetArmed = false;
-  state.visited = {}; state.labsDone = {}; state.chSlide = {}; state.chSlideMax = {}; state.bloomLevel = 0; state.bloomMax = 0; state.bestQuiz = 0; state.bestMonster = 0; state.savedQuizzes = {};
+  state.visited = {}; state.labsDone = {}; state.chSlide = {}; state.chSlideMax = {}; state.bloomLevel = 0; state.bloomMax = 0; state.bestQuiz = 0; state.bestMonster = 0; state.savedQuizzes = {}; state.redFlags = {}; state.verbFlipped = {}; state.essayFlipped = {};
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   playSfx('bad');
   render();
@@ -993,7 +1016,7 @@ function updateProgressUI() {
   const row = document.getElementById('stamps-row');
   row.innerHTML = CHAPTERS.map(ch => {
     const done = !!state.visited[ch.id];
-    return `<button onclick="goChapter(${ch.id})" class="w-8 h-8 rounded-full text-sm flex items-center justify-center transition-transform hover:scale-110" title="${T(ch.en, ch.ar)}" style="border:2px solid var(--border); background:${done ? ch.color : 'var(--surface-2)'}; opacity:${done ? '1' : '0.45'}; color:${done ? '#fff' : 'var(--ink)'};">${ch.icon}</button>`;
+    return `<button onclick="goChapter(${ch.id})" class="w-7 h-7 rounded-full text-xs flex items-center justify-center transition-transform hover:scale-110" title="${T(ch.en, ch.ar)}" style="border:2px solid var(--border); background:${done ? ch.color : 'var(--surface-2)'}; opacity:${done ? '1' : '0.45'}; color:${done ? '#fff' : 'var(--ink)'};">${ch.icon}</button>`;
   }).join('');
 }
 
@@ -1051,16 +1074,15 @@ function renderCh0() {
       ];
   const hdr = `${renderChapterHeader(ch, "The Thinker's Code", 'شفرة المفكر', 'Why critical & creative thinking power every ACU design decision — plus Deductive vs Inductive logic.', 'لماذا يقود التفكير الناقد والإبداعي كل قرار تصميمي — مع المنهجين الاستنباطي والاستقرائي.')}`;
   return renderSlideDeck(ch, hdr, [
-    `<div class="space-y-3">
-      <div class="zine-card p-4 sm:p-5" style="border-inline-start:6px solid ${ch.color};">
+    `<div class="zine-card p-4 sm:p-5" style="border-inline-start:6px solid ${ch.color};">
         <div class="flex items-center gap-2 mb-1.5">
           <span class="text-lg">💡</span>
           <h2 class="font-bold text-base sm:text-lg m-0">${T('What Is Thinking?', 'يعني إيه تفكير أصلاً؟')}</h2>
         </div>
         <p class="text-sm leading-relaxed m-0 mb-2">${T('A series of mental activities the brain performs when exposed to a stimulus through the five senses — broadly, a search for meaning in a situation or experience.', 'سلسلة أنشطة عقلية بيعملها العقل لما يتعرض لمثير عن طريق الحواس الخمسة، وبمعناه الواسع: بحث عن المعنى في الموقف أو الخبرة.')}</p>
         <div class="zine-sub p-2.5 text-xs"><strong>${T('Key contrast:', 'الفرق المهم:')}</strong> ${T('Thinking begins when you face a difficulty — its opposite is random trial-and-error action.', 'بيبدأ لما تقابلك صعوبة، وعكسه التصرف العشوائي بالمحاولة والخطأ.')}</div>
-      </div>
-      <div class="zine-card p-4 sm:p-5 space-y-3">
+      </div>`,
+    `<div class="zine-card p-4 sm:p-5 space-y-3">
       <h2 class="font-bold text-base sm:text-lg m-0">💬 ${T('Comic Opener', 'مقدمة كوميكس')}</h2>
       ${comicBubble('l', 'nour', 'Nour', 'نور', 'ACU Level 1 Design Student', 'طالبة تصميم مستوى أول',
         "Can't I just make cool posters and skip all this thinking theory?",
@@ -1068,7 +1090,6 @@ function renderCh0() {
       ${comicBubble('r', 'salama', 'A.Prof. Salama', 'أ.د. سلامة', 'Course Lead • ACU', 'أستاذ المادة',
         "Without Critical Thinking, you copy inherited ideas blindly. With Creative Thinking, you break rules for a reason — and defend your design objectively!",
         'بدون التفكير الناقد ستقلد الأفكار الموروثة بشكل أعمى. ومع الإبداع ستكسر القواعد لسبب وتدافع عن تصميمك بموضوعية!')}
-      </div>
     </div>`,
     `<div class="zine-card p-4 sm:p-5">
         <h3 class="font-bold text-base mb-3">🔬 ${T('5 Supporting Studies', '5 دراسات داعمة')}</h3>
@@ -1254,8 +1275,7 @@ function renderCh1() {
           })()}
         </div>
       </div>`,
-    `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="zine-card p-4 sm:p-5 flex flex-col justify-between">
+    `<div class="zine-card p-4 sm:p-5">
         <div>
           <h3 class="font-bold text-base mb-2">🗺️ ${T('Existence Map & Criticism Types', 'خريطة الوجود وأنواع النقد')}</h3>
           <p class="text-xs muted-text mb-3">${T('Human judgment falls into three main areas depending on what you are evaluating:', 'ينقسم الحكم البشري إلى ثلاثة مجالات رئيسية حسب الشيء الذي تقيّمه:')}</p>
@@ -1279,8 +1299,8 @@ function renderCh1() {
             <div class="zine-sub p-2.5"><strong>${T('External vs Internal Criticism','النقد الخارجي مقابل الداخلي')}</strong><div class="muted-text mt-0.5">${T('External checks origin, source, and overall context. Internal checks the work’s own structure and content.', 'الخارجي يفحص أصل العمل ومصدره وسياقه العام، بينما الداخلي يفحص بنيته ومحتواه نفسه.')}</div></div>
           </div>
         </div>
-      </div>
-      <div class="zine-card p-4 sm:p-5">
+    </div>`,
+    `<div class="zine-card p-4 sm:p-5">
         <h3 class="font-bold text-base mb-3">🧠 ${T('Left vs Right Brain Hemispheres', 'الفص الأيسر مقابل الأيمن')}</h3>
         <div dir="ltr" class="flex justify-center mb-3">
           <svg viewBox="0 0 240 132" class="w-full max-w-[290px] h-32">
@@ -1327,8 +1347,7 @@ function renderCh1() {
             <div class="flex items-start gap-1.5"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-white" style="background:#EA580C;">2</span><span>${T('Habit of intellectual commitment','عادة الالتزام الفكري لتوجيه السلوك')}</span></div>
           </div>
         </div>
-      </div>
-    </div>`,
+      </div>`,
     `<div class="zine-card p-4 sm:p-5">
       <h3 class="font-bold text-base mb-2">🌳 ${T('Applied Design Examples: Piet Mondrian’s Trees', 'أمثلة تطبيقية في التصميم: أشجار بيت موندريان (Piet Mondrian)')}</h3>
       <p class="text-xs muted-text mb-3">${T('Lect. 02 uses Mondrian’s tree series to illustrate moving from Absolute sensory observation → Independent analysis → Rational Contextual Abstraction (vertical/horizontal lines & primary colors).','توضح المحاضرة تحوّل موندريان من رسم الشجرة الواقعي (مطلقة/حسية) ← تحليل الخطوط والأشكال (مستقلة) ← التجريد السياقي العقلاني بخطوط عمودية وأفقية وألوان أساسية.')}</p>
@@ -1472,31 +1491,34 @@ function renderCh2() {
       </div>
     </div>
 `,
-    `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-      <div class="zine-card p-4">
+    `<div class="zine-card p-4 sm:p-5">
+      <h3 class="font-bold text-base mb-3">📚 ${T('5 Case Examples & Takeaways', '5 أمثلة تطبيقية وعبر امتحانية')}</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1.5">⛰️ ${T('Lost Traveler', 'المسافر الضائع')}</div>
         <p class="text-xs muted-text leading-relaxed mb-2">${T('After seeing what looked like his village from afar, he threw away his food, water, and gear — only to discover his family had moved away.', 'بعد ما لمح قريته من بعيد رمى طعامه ومياهه ومعداته، لكنه اكتشف عند الوصول أن عائلته انتقلت لمكان آخر.')}</p>
         <div class="zine-sub p-2 text-[11px]"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('Never act on unverified assumptions before checking the facts.', 'لا تتصرف بناءً على افتراض قبل التحقق من الواقع.')}</div>
       </div>
-      <div class="zine-card p-4">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1.5">✈️ ${T('10,000-Passenger Plane', 'طائرة 10 آلاف راكب')}</div>
         <p class="text-xs muted-text leading-relaxed mb-2">${T('When asked about a giant plane carrying 10,000 people, many instantly mock it as "stupid" instead of checking engineering or aviation constraints.', 'عند سماع فكرة طائرة عملاقة تسع 10 آلاف راكب يسارع البعض للسخرية منها بدلاً من فحص الحقائق الهندسية.')}</p>
         <div class="zine-sub p-2 text-[11px]"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('Automatic rejection without evidence is closed-minded thinking.', 'الرفض السريع بدون دليل علامة على التفكير المنغلق.')}</div>
       </div>
-      <div class="zine-card p-4">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1.5">🪚 ${T('Non-Critical Cartoons', 'كاريكاتير التفكير غير الناقد')}</div>
         <p class="text-xs muted-text leading-relaxed mb-2">${T('Characters saw off the very branch they sit on or cut the rope holding a heavy safe directly overhead.', 'شخصيات تنشر الغصن الذي تجلس عليه أو تقطع حبل خزنة ثقيلة معلقة فوق رأسها مباشرة.')}</p>
         <div class="zine-sub p-2 text-[11px]"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('Acting without looking at immediate consequences leads to self-inflicted mistakes.', 'التصرف دون توقع النتيجة القريبة يوقعك في خطأ واضح ضد نفسك.')}</div>
       </div>
-      <div class="zine-card p-4">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1.5">🚗🍦 ${T('Pontiac & Vanilla Ice Cream', 'البونتياك وآيس كريم الفانيليا')}</div>
         <p class="text-xs muted-text leading-relaxed mb-2">${T('A Pontiac refused to start only after buying vanilla ice cream — because vanilla was served faster, leaving the engine too hot to cool (vapor lock).', 'عربية بونتياك كانت مبتدورش بعد ما صاحبها يشتري فانيليا بس — لأنها بتتشري أسرع فالمحرك ملحقش يبرد (قفل البخار).')}</p>
         <div class="zine-sub p-2 text-[11px]"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('Never dismiss a weird-sounding problem before testing the hidden cause.', 'متستهترش بمشكلة شكلها عبيط قبل ما تختبر السبب الحقيقي.')}</div>
       </div>
-      <div class="zine-card p-4">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1.5">🍎 ${T('Newton & the Falling Apple', 'نيوتن (Newton) والتفاحة')}</div>
         <p class="text-xs muted-text leading-relaxed mb-2">${T('Instead of ignoring a falling apple, Newton asked why it fell straight down — uncovering universal gravity through analytical observation.', 'لما التفاحة وقعت مسابهاش تعدي، بل سأل ليه وقعت لتحت ووصل لقانون الجاذبية بالملاحظة والتحليل.')}</p>
-        <div class="zine-sub p-2 text-[11px]"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('A classic model of analytical critical thinking: question everyday events.', 'مثال كلاسيكي للتفكير النقدي التحليلي: اسأل عن الأشياء العادية.')}</div>
+        <div class="mt-2 pt-2 text-[11px]" style="border-top:1px dashed var(--border);"><strong>${T('Takeaway:','العبرة:')}</strong> ${T('A classic model of analytical critical thinking: question everyday events.', 'مثال كلاسيكي للتفكير النقدي التحليلي: اسأل عن الأشياء العادية.')}</div>
+      </div>
       </div>
     </div>`
   ]);
@@ -1569,9 +1591,8 @@ function renderCh3() {
           </div>
         </div>
       </div>`,
-    `<div class="space-y-3">
-      <div class="zine-card p-4">
-      <div class="font-bold text-sm mb-2">🧩 ${T('4 Skill Groups of Thinking (Lect. 03–04)', 'مجموعات مهارات التفكير الأربع')}</div>
+    `<div class="zine-card p-4 sm:p-5">
+      <div class="font-bold text-base mb-2">🧩 ${T('4 Skill Groups of Thinking (Lect. 03–04)', 'مجموعات مهارات التفكير الأربع')}</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="zine-sub p-3">
           <div class="font-bold mb-1">${T('1. Processing & Connecting','1. المعالجة والربط')}</div>
@@ -1609,11 +1630,10 @@ function renderCh3() {
           ].map(s => `<span class="px-2 py-0.5 rounded-full font-medium" style="background:var(--surface-2); border:1.5px solid var(--border);">${T(s[0],s[1])}</span>`).join('')}
         </div>
       </div>
-    </div>
     <!-- Quranic Examples Strip -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-      <div class="zine-card p-3.5 text-xs"><strong class="text-blue-700 dark:text-blue-400">📖 ${T('Al-Baqarah 258 (Prophet Ibrahim & the Sun)', 'البقرة 258 (إبراهيم والشمس)')}:</strong> ${T('Objective Thinking — uses indisputable factual evidence.', 'التفكير الموضوعي — استخدام حقيقة قاطعة لا تقبل الجدل.')}</div>
-      <div class="zine-card p-3.5 text-xs"><strong class="text-emerald-700 dark:text-emerald-400">📖 ${T('Al-Baqarah 260 (The 4 Birds)', 'البقرة 260 (الطيور الأربعة)')}:</strong> ${T('Empirical / Scientific Thinking — observation & experiment to strengthen certainty.', 'التفكير التجريبي العلمي — الملاحظة والتجربة لزيادة اليقين.')}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 pt-3" style="border-top:1.5px dashed var(--border);">
+      <div class="zine-sub p-3 text-xs"><strong class="text-blue-700 dark:text-blue-400">📖 ${T('Al-Baqarah 258 (Prophet Ibrahim & the Sun)', 'البقرة 258 (إبراهيم والشمس)')}:</strong> ${T('Objective Thinking — uses indisputable factual evidence.', 'التفكير الموضوعي — استخدام حقيقة قاطعة لا تقبل الجدل.')}</div>
+      <div class="zine-sub p-3 text-xs"><strong class="text-emerald-700 dark:text-emerald-400">📖 ${T('Al-Baqarah 260 (The 4 Birds)', 'البقرة 260 (الطيور الأربعة)')}:</strong> ${T('Empirical / Scientific Thinking — observation & experiment to strengthen certainty.', 'التفكير التجريبي العلمي — الملاحظة والتجربة لزيادة اليقين.')}</div>
     </div>
     </div>`,
     `<!-- Filterable Thinking Types -->
@@ -1882,27 +1902,29 @@ function renderCh7() {
         'لا تخلط بين الخريطة الذهنية ولوحة الإلهام! وفي العصف الذهني، افصل تماماً بين التباعد (توليد الأفكار) والتقارب (التقييم)!')}
     </div>
 `,
-    `<div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 text-xs">
-      <div class="zine-card p-3.5">
+    `<div class="zine-card p-4 sm:p-5">
+      <h3 class="font-bold text-base mb-3">🧰 ${T('4 Core Visual Tools', 'الأدوات البصرية الأربع الأساسية')}</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 text-xs">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1">⚖️ ${T('Argument Maps','خرائط الحجج (Argument Maps)')}</div>
         <p class="muted-text leading-relaxed m-0 mb-1.5">${T('Maps out a main claim alongside supporting reasons, opposing objections, and rebuttals to test whether the argument holds up.', 'تربط بين النقطة الرئيسية والأدلة المؤيدة والاعتراضات المعارضة والردود عليها لاختبار قوة الحجة منطقياً.')}</p>
         <div class="text-[11px] font-medium">${T('Example: Tracing the Coronavirus timeline from outbreak to epidemic to pandemic.', 'مثال: تتبع مراحل كورونا من تفشٍ إلى وباء ثم جائحة عالمية.')}</div>
       </div>
-      <div class="zine-card p-3.5">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1">🔗 ${T('Concept Maps (Novak & Canas 2008)','خرائط المفاهيم (نوفاك وكاناس — Novak & Canas)')}</div>
         <p class="muted-text m-0">${T('Keywords in boxes connected by arrows & labeled linking phrases (e.g., PROJECT). Builds semantic knowledge — vs Argument Maps which test claim validity!','تركز على بناء المعرفة وتوضيح العلاقات الدلالية بين الأفكار؛ بينما خرائط الحجج تركز على اختبار صحة الادعاءات والاعتراضات المنطقية.')}</p>
       </div>
-      <div class="zine-card p-3.5">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1">🌿 ${T('Mind Maps (Tony Buzan)','الخرائط الذهنية (توني بوزان — Tony Buzan)')}</div>
         <p class="muted-text leading-relaxed m-0 mb-1.5">${T('Starts from one central topic and branches outward into related sub-topics, like a tree drawn by hand to organize ideas quickly.', 'تبدأ بفكرة رئيسية في المنتصف ثم تتفرع منها محاور فرعية مترابطة لتنظيم الأفكار بسرعة ووضوح.')}</p>
         <div class="text-[11px] font-medium">${T('Examples: Planning “Our Holiday” or mapping out a Mobile App Design scope.', 'أمثلة: تخطيط رحلة العطلة أو تحديد نطاق تصميم تطبيق جوال.')}</div>
       </div>
-      <div class="zine-card p-3.5">
+      <div class="zine-sub p-3.5">
         <div class="font-bold text-sm mb-1">💡 ${T('Brainstorming Golden Rule','القاعدة الذهبية للعصف الذهني')}</div>
         <p class="muted-text m-0">${T('Separate Divergent (quantity, no criticism, unusual ideas, combine) from Convergent (later step: sort by criteria, group, next steps).','افصل توليد الأفكار المتشعب (الكم، عدم الانتقاد، أفكار غير عادية) عن التفكير التقاربي اللاحق (فرز بمعايير وتجميع).')}</p>
       </div>
     </div>
-    <div class="zine-sub p-3 mb-4 text-xs">
+    <div class="zine-sub p-3 text-xs">
       <strong>ℹ️ ${T('Why does Lect. 08 cover say "10"?','لماذا يقول غلاف المحاضرة 8 "10 أدوات"؟')}</strong>
       ${T('The cover lists 4 standalone tools + 6 Thinking Maps (omitting Double Bubble & Multi-Flow), while the full internal table covers all 8 Thinking Maps® below.','قائمة الغلاف تذكر 4 أدوات + 6 خرائط تفكير (دون الفقاعة المزدوجة والتدفق المتعدد)، بينما الجدول الداخلي يضم خرائط التفكير الثماني كاملة.')}
     </div></div>`,
@@ -2544,6 +2566,8 @@ document.getElementById('home-bonus-btn').onclick = () => openQuiz('bonus', 'std
 document.getElementById('diff-close').onclick = closeDiffMenu;
 document.getElementById('restart-cancel-btn').onclick = closeRestartModal;
 document.getElementById('restart-confirm-btn').onclick = doRestartQuiz;
+document.getElementById('reset-cancel-btn').onclick = closeResetModal;
+document.getElementById('reset-confirm-btn').onclick = resetAllProgress;
 document.getElementById('show-more-btn').onclick = () => { state.showExplainer = true; markVisited(state.chapter); saveState(); playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 document.getElementById('back-home-btn').onclick = () => { state.showExplainer = false; playSfx('click'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 document.getElementById('quiz-close').onclick = () => { stopQuizTimer(); document.getElementById('quiz-modal').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('flex'); render(); };
@@ -2559,9 +2583,10 @@ document.addEventListener('keydown', (e) => {
     document.getElementById('quiz-modal').classList.remove('flex');
     closeDiffMenu();
     closeRestartModal();
+    closeResetModal();
   }
 });
-['cheat-modal', 'quiz-modal', 'diff-modal', 'restart-modal'].forEach(id => {
+['cheat-modal', 'quiz-modal', 'diff-modal', 'restart-modal', 'reset-modal'].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener('click', (e) => {
     if (e.target === el) {
