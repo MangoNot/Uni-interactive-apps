@@ -346,7 +346,7 @@
       <h2 id="diff-title" class="text-2xl font-bold mb-1">WHO are YOU</h2>
       <p id="diff-sub" class="text-xs muted-text mb-5"></p>
       <div class="space-y-3">
-        <button id="diff-easy-btn" class="zine-btn w-full py-4 px-5 font-bold text-lg" style="background:#00A878; color:#fff;">طالب عادي</button>
+        <button id="diff-easy-btn" class="zine-btn w-full py-4 px-5 font-bold text-lg" style="background:#00A878; color:#fff;">أنا على الله</button>
         <button id="diff-hard-btn" class="zine-btn w-full py-4 px-5 font-bold text-lg" style="background:#DC2626; color:#fff;">طالب متفوق</button>
       </div>
     </div>
@@ -2199,8 +2199,8 @@ function openDiffMenu(mode) {
   // Mode buttons ALWAYS in Arabic regardless of app language
   const eBtn = document.getElementById('diff-easy-btn');
   const hBtn = document.getElementById('diff-hard-btn');
-  eBtn.textContent = isM ? 'أنا على الله' : 'طالب عادي';
-  hBtn.textContent = isM ? 'أنا الامتحان' : 'طالب متفوق';
+  eBtn.textContent = isM ? 'طالب عادي' : 'أنا على الله';
+  hBtn.innerHTML = isM ? 'أنا الامتحان<div class="text-[11px] font-medium opacity-90 mt-0.5">صعب جدا جدا</div>' : 'طالب متفوق';
   eBtn.onclick = () => { closeDiffMenu(); openQuiz(mode, 'easy'); };
   hBtn.onclick = () => { closeDiffMenu(); openQuiz(mode, 'hard'); };
   const dm = document.getElementById('diff-modal');
@@ -2223,11 +2223,11 @@ function updateQuizHeader() {
     title.textContent = T(`Bonus Review (${count} Qs) ✨`, `أسئلة إضافية (${count} سؤالاً) ✨`);
   } else if (state.quizMode === 'monster') {
     hdr.style.background = '#DC2626';
-    const lbl = state.quizDiff === 'hard' ? 'أنا الامتحان' : 'أنا على الله';
+    const lbl = state.quizDiff === 'hard' ? 'أنا الامتحان' : 'طالب عادي';
     title.textContent = T(`Monster Quiz — ${lbl} (${count} Qs)`, `انا عاوز ال A+ — ${lbl} (${count} سؤالاً)`);
   } else {
     hdr.style.background = '#00A878';
-    const lbl = state.quizDiff === 'hard' ? 'طالب متفوق' : 'طالب عادي';
+    const lbl = state.quizDiff === 'hard' ? 'طالب متفوق' : 'أنا على الله';
     title.textContent = T(`Boss Rush — ${lbl} (${count} Qs)`, `اختبار البوس — ${lbl} (${count} سؤالاً)`);
   }
   document.getElementById('quiz-sub').textContent = T('In lecture order • Shuffled choices • Auto-saved', 'بترتيب المحاضرات • خيارات عشوائية • حفظ تلقائي');
