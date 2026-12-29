@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -203,7 +203,7 @@
           <span id="sound-icon" class="text-sm font-bold">🔊</span>
         </button>
         <button id="theme-btn" class="zine-btn w-9 h-9 flex items-center justify-center" title="Theme" aria-label="Toggle Light/Dark Theme">
-          <span id="theme-icon" class="text-sm font-bold">🌙</span>
+          <span id="theme-icon" class="text-sm font-bold">☀️</span>
         </button>
         <button id="lang-btn" aria-label="Toggle Language" class="zine-btn min-w-[54px] px-2.5 h-9 flex items-center justify-center font-bold text-xs sm:text-sm whitespace-nowrap" style="background: #F5B700; color: #14171F;">عربي</button>
       </div>
@@ -228,7 +228,7 @@
         <div class="grid grid-cols-1 gap-3.5 text-start">
           <button id="home-boss-btn" class="zine-btn w-full p-4 sm:p-5 flex items-center justify-between gap-3" style="background:#00A878; color:#fff;">
             <div>
-              <div id="hb-title" class="font-bold text-lg">🏆 Boss-Rush Quiz (16 Questions)</div>
+              <div id="hb-title" class="font-bold text-lg">🏆 Boss-Rush Quiz (27 Questions)</div>
               <div id="hb-sub" class="text-xs opacity-90 mt-0.5">Fast high-yield drill with instant feedback</div>
             </div>
             <span class="home-arrow font-bold text-xl shrink-0">→</span>
@@ -258,13 +258,6 @@
             <span class="home-arrow font-bold text-xl shrink-0">→</span>
           </button>
 
-          <button id="home-bonus-btn" class="zine-btn w-full p-3.5 sm:p-4 flex items-center justify-between gap-3" style="background:var(--surface-2);">
-            <div>
-              <div id="hbon-title" class="font-bold text-sm sm:text-base">✨ Bonus Review (11 Extra Qs)</div>
-              <div id="hbon-sub" class="text-xs muted-text mt-0.5">Additional exam topics outside Q1–Q76</div>
-            </div>
-            <span class="home-arrow font-bold text-lg shrink-0">→</span>
-          </button>
         </div>
       </div>
     </section>
@@ -385,7 +378,7 @@
 const STORAGE_KEY = 'mindlab_cct_v4';
 const state = {
   lang: 'ar',
-  dark: false,
+  dark: true,
   sound: true,
   chapter: 0,
   chSlide: {},
@@ -434,7 +427,7 @@ try {
     if (parsed && typeof parsed === 'object') {
       Object.assign(state, {
         lang: parsed.lang === 'en' ? 'en' : 'ar',
-        dark: !!parsed.dark,
+        dark: parsed.dark !== false,
         sound: parsed.sound !== false,
         visited: parsed.visited || {},
         labsDone: parsed.labsDone || {},
@@ -2034,7 +2027,7 @@ function render() {
     cnw.classList.add('hidden');
   }
   document.getElementById('home-sub').textContent = T('5 Lecture PDFs (L01–04, L07–08; L05–06 N/A) + 16-Type Table', '5 محاضرات (1–4 و7–8؛ محاضرتا 5–6 غير مرفقتين) + جدول 16 نمط');
-  document.getElementById('hb-title').textContent = T('🏆 Boss-Rush Quiz (16 Questions)', '🏆 انا عاوز اعدي (16 سؤال)');
+  document.getElementById('hb-title').textContent = T('🏆 Boss-Rush Quiz (27 Questions)', '🏆 انا عاوز اعدي (27 سؤال)');
   const quizStatusBadge = (prefix) => {
     const keys = Object.keys(state.savedQuizzes || {}).filter(k => k.startsWith(prefix + '_') && k.endsWith('_ALL'));
     const doneEntry = keys.map(k => state.savedQuizzes[k]).find(v => v && v.done && Array.isArray(v.pool));
@@ -2055,8 +2048,6 @@ function render() {
         ? T('🎨 ملخص ام حنان مش كفايه (8/8 Done ✓)', '🎨 ملخص ام حنان مش كفايه (8/8 ✓)')
         : T('🎨 ملخص ام حنان مش كفايه (8 Chapters)', '🎨 ملخص ام حنان مش كفايه (8 فصول)'));
   document.getElementById('hex-sub').textContent = T('Slide-by-slide lessons with interactive labs', 'شرائح مرتبة مع أنشطة تفاعلية');
-  const bt = document.getElementById('hbon-title'); if (bt) bt.textContent = T('✨ Bonus Review (11 Extra Qs)', '✨ أسئلة إضافية (11 سؤال)');
-  const bs = document.getElementById('hbon-sub'); if (bs) bs.textContent = T('Additional exam topics outside Q1–Q76', 'موضوعات امتحانية إضافية خارج الـ 76 سؤال');
   document.getElementById('back-home-btn').textContent = T('← Back to Home', '→ العودة للرئيسية');
   document.querySelectorAll('.home-arrow').forEach(el => el.textContent = T('→', '←'));
 
@@ -2144,7 +2135,7 @@ function getBaseQuiz() {
   if (state.quizMode === 'tf') return TF_QUIZ;
   if (state.quizMode === 'bonus') return BONUS_QUIZ;
   if (state.quizMode === 'monster') return state.quizDiff === 'hard' ? HARD_MONSTER : EASY_MONSTER;
-  return state.quizDiff === 'hard' ? HARD_BOSS : EASY_BOSS;
+  return (state.quizDiff === 'hard' ? HARD_BOSS : EASY_BOSS).concat(BONUS_QUIZ);
 }
 function getQuizKey() {
   return state.quizMode + '_' + ((state.quizMode === 'bonus' || state.quizMode === 'tf') ? 'std' : state.quizDiff) + '_' + state.quizFilter;
@@ -2195,7 +2186,7 @@ function openDiffMenu(mode) {
   document.getElementById('diff-title').textContent = T('WHO are YOU', 'انت ميين؟');
   document.getElementById('diff-sub').textContent = isM
     ? T('60-Question Monster Quiz (Q1–Q60)', 'انا عاوز ال A+ — 60 سؤال (1–60)')
-    : T('16-Question Boss Rush (Q61–Q76)', 'اختبار البوس — 16 سؤال (61–76)');
+    : T('27-Question Boss Rush (Q61–Q76 + 11 Bonus)', 'انا عاوز اعدي — 27 سؤال (16 أساسي + 11 إضافي)');
   // Mode buttons ALWAYS in Arabic regardless of app language
   const eBtn = document.getElementById('diff-easy-btn');
   const hBtn = document.getElementById('diff-hard-btn');
@@ -2562,7 +2553,6 @@ document.getElementById('cheat-search').oninput = (e) => { state.cheatQ = e.targ
 document.getElementById('home-monster-btn').onclick = () => openDiffMenu('monster');
 document.getElementById('home-boss-btn').onclick = () => openDiffMenu('boss');
 document.getElementById('home-tf-btn').onclick = () => openQuiz('tf', 'std');
-document.getElementById('home-bonus-btn').onclick = () => openQuiz('bonus', 'std');
 document.getElementById('diff-close').onclick = closeDiffMenu;
 document.getElementById('restart-cancel-btn').onclick = closeRestartModal;
 document.getElementById('restart-confirm-btn').onclick = doRestartQuiz;
