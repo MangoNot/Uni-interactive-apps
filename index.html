@@ -276,22 +276,22 @@
       </div>
     <!-- DECK 1: MERGED XP + CHAPTER STAMPS + SLIDE PROGRESS CARD -->
     <div id="merged-progress-card" class="zine-card p-3 sm:p-4 mb-4">
-      <div class="flex items-center justify-between gap-2.5 flex-wrap">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style="background: var(--gold); color:#14171F; border:2px solid var(--border);">XP</div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="xp-label" class="font-bold text-xs sm:text-sm">0 XP • 0 / 8 Stamps</span>
-              <span id="course-tag" class="font-mono-label text-[10px] px-2 py-0.5 rounded-full badge-accent">ACU • Fall 2026</span>
+              <span id="xp-label" class="font-bold text-xs sm:text-sm whitespace-nowrap">0 XP • 0 / 8 Stamps</span>
+              <span id="course-tag" class="font-mono-label text-[10px] px-2 py-0.5 rounded-full badge-accent whitespace-nowrap shrink-0">ACU • Fall 2026</span>
             </div>
-            <div class="w-full max-w-xs h-2 rounded-full mt-1 overflow-hidden" style="background: var(--surface-2); border:1.5px solid var(--border);">
+            <div class="w-full md:w-56 h-2 rounded-full mt-1 overflow-hidden" style="background: var(--surface-2); border:1.5px solid var(--border);">
               <div id="xp-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap shrink-0">
           <div id="stamps-row" class="flex items-center gap-1 flex-wrap"></div>
-          <button id="reset-prog-btn" type="button" onclick="openResetModal()" class="zine-btn px-2.5 py-1 text-[10px] font-bold shrink-0" title="تصفير التقدم">↺ تصفير</button>
+          <button id="reset-prog-btn" type="button" onclick="openResetModal()" class="zine-btn px-2.5 py-1 text-[10px] font-bold shrink-0 whitespace-nowrap" title="تصفير التقدم">↺ تصفير</button>
         </div>
       </div>
       <div id="stop-goal" class="mt-2.5 pt-2.5 text-xs sm:text-sm" style="border-top:1.5px dashed var(--border);"></div>
@@ -1016,7 +1016,7 @@ function updateProgressUI() {
   const row = document.getElementById('stamps-row');
   row.innerHTML = CHAPTERS.map(ch => {
     const done = !!state.visited[ch.id];
-    return `<button onclick="goChapter(${ch.id})" class="w-7 h-7 rounded-full text-xs flex items-center justify-center transition-transform hover:scale-110" title="${T(ch.en, ch.ar)}" style="border:2px solid var(--border); background:${done ? ch.color : 'var(--surface-2)'}; opacity:${done ? '1' : '0.45'}; color:${done ? '#fff' : 'var(--ink)'};">${ch.icon}</button>`;
+    return `<button onclick="goChapter(${ch.id})" class="w-7 h-7 shrink-0 rounded-full text-xs flex items-center justify-center transition-transform hover:scale-110" title="${T(ch.en, ch.ar)}" style="border:2px solid var(--border); background:${done ? ch.color : 'var(--surface-2)'}; opacity:${done ? '1' : '0.45'}; color:${done ? '#fff' : 'var(--ink)'};">${ch.icon}</button>`;
   }).join('');
 }
 
