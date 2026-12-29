@@ -1260,18 +1260,18 @@ function renderCh1() {
         <div id="bloom-detail" class="zine-sub p-3 mt-3 text-xs">
           ${(() => {
             const bInfo = [
-              ['Recall facts & basic concepts.','استدعاء الحقائق والمفاهيم الأساسية.','define, list, memorize, repeat, state'],
-              ['Explain ideas or concepts.','شرح الأفكار والمفاهيم.','classify, describe, discuss, explain, identify, summarize'],
-              ['Use info in new situations. (Aristotle: "What we must learn to do, we learn by doing.")','تطبيق المعرفة بمواقف جديدة. (أرسطو — Aristotle: نتعلم بالممارسة).','execute, implement, solve, use, demonstrate, sketch'],
-              ['Draw connections among ideas.','الربط وتحليل العلاقات بين الأفكار.','differentiate, organize, relate, compare, contrast, examine'],
-              ['Justify a stand or decision.','تبرير موقف أو قرار والحكم عليه.','appraise, argue, defend, judge, critique, weigh, justify'],
-              ['Produce new or original work.','إنتاج عمل جديد أو أصيل.','design, assemble, construct, develop, invent, formulate']
+              ['Recall facts & basic concepts.','استدعاء الحقائق والمفاهيم الأساسية.','define, list, memorize, repeat, state','يعرّف، يسرد، يحفظ، يكرر، يذكر'],
+              ['Explain ideas or concepts.','شرح الأفكار والمفاهيم.','classify, describe, discuss, explain, identify, summarize','يصنّف، يصف، يناقش، يشرح، يحدّد، يلخّص'],
+              ['Use info in new situations. (Aristotle: "What we must learn to do, we learn by doing.")','تطبيق المعرفة بمواقف جديدة. (أرسطو — Aristotle: نتعلم بالممارسة).','execute, implement, solve, use, demonstrate, sketch','ينفّذ، يطبّق، يحلّ، يستخدم، يبرهن، يرسم تخطيطياً'],
+              ['Draw connections among ideas.','الربط وتحليل العلاقات بين الأفكار.','differentiate, organize, relate, compare, contrast, examine','يميّز، ينظّم، يربط، يقارن، يفرّق، يفحص'],
+              ['Justify a stand or decision.','تبرير موقف أو قرار والحكم عليه.','appraise, argue, defend, judge, critique, weigh, justify','يقيّم، يحاجج، يدافع، يحكم، ينقد، يوازن، يبرّر'],
+              ['Produce new or original work.','إنتاج عمل جديد أو أصيل.','design, assemble, construct, develop, invent, formulate','يصمّم، يجمّع، يبني، يطوّر، يبتكر، يصيغ']
             ][state.bloomLevel];
             const bMax = state.labsDone['lab2'] ? 5 : (Number(state.bloomMax) || 0);
             const nextBtn = bMax < 5
               ? `<button type="button" onclick="selectBloomLevel(${bMax+1})" class="zine-btn mt-2.5 px-3 py-1.5 text-[11px] font-bold" style="background:#F5B700; color:#14171F;">↑ ${T(`Climb to ${bMax+2}. ${blooms[bMax+1][0]}`, `اصعد إلى ${bMax+2}. ${blooms[bMax+1][1]}`)}</button>`
               : `<div class="mt-2 text-[11px] font-bold" style="color:#00A878;">✓ ${T('Top reached — all 6 levels unlocked!', 'وصلت للقمة — كل المستويات الستة مفتوحة!')}</div>`;
-            return `<div class="font-bold mb-1" style="color:${blooms[state.bloomLevel][2]};">${state.bloomLevel+1}. ${T(blooms[state.bloomLevel][0], blooms[state.bloomLevel][1])}</div><strong>${T(bInfo[0], bInfo[1])}</strong><div class="muted-text mt-1">${T('Verbs:','الأفعال:')} <em>${bInfo[2]}</em></div>${nextBtn}`;
+            return `<div class="font-bold mb-1" style="color:${blooms[state.bloomLevel][2]};">${state.bloomLevel+1}. ${T(blooms[state.bloomLevel][0], blooms[state.bloomLevel][1])}</div><strong>${T(bInfo[0], bInfo[1])}</strong><div class="muted-text mt-1">${T('Verbs:','الأفعال:')} <em>${T(bInfo[2], bInfo[3])}</em></div>${nextBtn}`;
           })()}
         </div>
       </div>`,
