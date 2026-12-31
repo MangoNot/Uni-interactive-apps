@@ -85,6 +85,7 @@
     html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
     html[lang="en"] body { font-family: 'Space Grotesk', sans-serif; }
     .font-num, code, .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    svg { direction: ltr; unicode-bidi: isolate; }
     .deck-card {
       background-color: var(--deck-bg);
       border: 1px solid var(--deck-border);
@@ -260,6 +261,101 @@
     </div>
   </div>
 
+  
+  <!-- Subtle Floating DEV Button (Password-locked — bottom corner, never crowds header!) -->
+  <button id="btn-dev-float" type="button" onclick="devEditor.open()"
+    class="fixed bottom-4 left-4 z-30 h-9 px-3 rounded-full bg-slate-900/90 dark:bg-slate-800/90 hover:bg-amber-500 text-gray-200 hover:text-slate-950 border border-slate-700/80 dark:border-slate-600/80 shadow-lg backdrop-blur-md flex items-center gap-1.5 text-[11px] font-mono font-bold transition focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+    title="Dev Question Editor (Locked)">
+    <svg id="dev-float-lock" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+    <svg id="dev-float-pen" class="w-3.5 h-3.5 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+    </svg>
+    <span>DEV</span>
+    <span id="dev-badge-count" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black leading-none"></span>
+  </button>
+
+  <!-- Dev Password Lock Modal -->
+  <div id="dev-lock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form dir="ltr" onsubmit="devEditor.submitPassword(event)" class="deck-card modal-pop w-full max-w-xs rounded-2xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900 dark:text-white leading-tight">Dev Editor Locked</h3>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">Enter password to unlock</p>
+          </div>
+        </div>
+        <button type="button" onclick="devEditor.closeLock()" class="w-7 h-7 rounded-lg hover:bg-rose-500/15 hover:text-rose-500 text-gray-500 font-bold text-lg flex items-center justify-center transition">×</button>
+      </div>
+      <div class="space-y-1.5">
+        <input id="dev-lock-input" type="password" autocomplete="off" placeholder="Password"
+          class="w-full px-3 py-2 rounded-xl bg-gray-100 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+        <p id="dev-lock-error" class="hidden text-[11px] font-bold text-rose-500">Incorrect password. Try again.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="devEditor.closeLock()" class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-slate-600 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-sm">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dev Question Editor Modal -->
+  <div id="dev-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div id="dev-panel" dir="ltr" class="deck-card modal-pop w-full max-w-5xl max-h-[92vh] rounded-2xl flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <div class="p-3.5 sm:p-4 border-b border-gray-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-500 flex items-center justify-center font-mono font-black text-xs shrink-0">&lt;/&gt;</span>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white truncate">Dev Question Editor</h2>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">Edits auto-save in your browser. Export JSON or a ready-to-host HTML anytime.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="devEditor.addQuestion()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">+ New Q</button>
+          <button type="button" onclick="devEditor.exportJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold whitespace-nowrap">Export JSON</button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold whitespace-nowrap cursor-pointer">
+            Import JSON
+            <input id="dev-import-file" type="file" accept="application/json" class="hidden" onchange="devEditor.importJSON(event)" />
+          </label>
+          <button type="button" onclick="devEditor.exportHTML()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold whitespace-nowrap">Export HTML</button>
+          <button type="button" onclick="devEditor.lock()" class="px-2.5 py-1.5 rounded-lg border border-slate-500/50 hover:bg-rose-500/20 hover:text-rose-400 text-gray-700 dark:text-gray-200 text-xs font-bold whitespace-nowrap" title="Lock Dev Editor">Lock</button>
+          <button type="button" onclick="devEditor.close()" class="w-8 h-8 rounded-lg border border-gray-300 dark:border-slate-600 hover:bg-rose-500/15 hover:text-rose-500 font-bold text-lg flex items-center justify-center transition">×</button>
+        </div>
+      </div>
+
+      <!-- Body: Split List + Form -->
+      <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <!-- Left Sidebar: Filter + Question List -->
+        <div class="w-full md:w-72 border-b md:border-b-0 md:border-r border-gray-200 dark:border-slate-700/80 flex flex-col shrink-0 max-h-52 md:max-h-none">
+          <div class="p-2.5 space-y-2 border-b border-gray-200 dark:border-slate-700/70 shrink-0">
+            <div class="flex gap-1" id="dev-sec-tabs">
+              <button type="button" onclick="devEditor.setSection('boss')" data-sec="boss" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition">Boss</button>
+              <button type="button" onclick="devEditor.setSection('monster')" data-sec="monster" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition">Monster</button>
+              <button type="button" onclick="devEditor.setSection('tf')" data-sec="tf" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition">T/F</button>
+            </div>
+            <input id="dev-search" type="search" placeholder="Search ID or keyword..." oninput="devEditor.renderList()"
+              class="w-full px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          </div>
+          <div id="dev-list" class="overflow-y-auto flex-1 p-2 space-y-1"></div>
+        </div>
+
+        <!-- Right Editor Form -->
+        <div id="dev-form" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/40 dark:bg-slate-950/30"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-2.5 border-t border-gray-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400 shrink-0">
+        <span id="dev-stats"></span>
+        <button type="button" onclick="devEditor.resetAllOverrides()" class="px-2.5 py-1 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white font-bold transition">Reset All Custom Edits</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Shared single audio element for slide voiceovers (64 kbps mono MP3 under audio/slides/) -->
   <audio id="slide-audio" preload="metadata"></audio>
 
@@ -285,130 +381,130 @@
 
     // Section 1 — Monster Quiz: 60 MCQs (M01–M60)
     const MONSTER_QS = [
-      { id:'M01', unit:'History', qEn:'What does the Greek-origin word "Photography" literally mean?', qAr:'كلمة "فوتوغرافيا (Photography)" ذات الأصل الإغريقي معناها إيه حرفياً؟', oEn:["Drawing with shadows","Writing with light","Capturing motion","Printing on silver"], oAr:["الرسم بالظلال","الكتابة بالضوء","تثبيت الحركة","الطباعة على الفضة"], answer:1, eEn:'"Photo" means light and "Graph" means writing, so photography means writing with light.', eAr:'كلمة "فوتو" معناها ضوء و"جراف" معناها كتابة، يعني الفوتوغرافيا هي الكتابة بالضوء.' },
-      { id:'M02', unit:'History', qEn:'Who was the first person to suggest the term "Photography" in February 1839?', qAr:'مين أول واحد اقترح اسم "فوتوغرافيا (Photography)" في فبراير 1839؟', oEn:["Louis Daguerre","William Henry Fox Talbot","John Herschel","George Eastman"], oAr:["لويس داجير (Louis Daguerre)","وليام هنري فوكس تالبوت (William Henry Fox Talbot)","جون هيرشل (John Herschel)","جورج إيستمان (George Eastman)"], answer:2, eEn:'John Herschel first proposed the name "Photography" in February 1839.', eAr:'جون هيرشل (John Herschel) هو أول واحد اقترح تسمية الفوتوغرافيا في فبراير 1839.' },
-      { id:'M03', unit:'History', qEn:'Which device is considered the first camera ("first dark camera") in history?', qAr:'إيه الجهاز اللي بيعتبر أول كاميرا ("أول كاميرا مظلمة") في التاريخ؟', oEn:["Daguerotype","Camera Obscura","Kodak Brownie","SLR Camera"], oAr:["داجيروتايب (Daguerotype)","الكاميرا أوبسكيورا (Camera Obscura)","كوداك براوني (Kodak Brownie)","كاميرا SLR"], answer:1, eEn:'Camera Obscura is a dark box with a small pinhole that projects an inverted image and is the first dark camera.', eAr:'الكاميرا أوبسكيورا (Camera Obscura) هي أول كاميرا مظلمة وبتعتمد على صندوق مظلم فيه ثقب صغير بيعرض صورة مقلوبة.' },
-      { id:'M04', unit:'History', qEn:'How did Ibn al-Haytham explain how human vision works in his Book of Optics?', qAr:'ابن الهيثم فسر عملية الرؤية إزاي في كتابه "المناظر"؟', oEn:["The eye emits light rays toward objects","Light reflects off objects and enters the eye","Shadows create images directly in the brain","Lenses inside the eye burn light onto the retina"], oAr:["العين بتطلع أشعة ضوء على الأجسام","الضوء بينعكس من الأجسام ويدخل العين","الظلال بتكون الصور في المخ مباشرة","العدسات جوه العين بتحرق الضوء"], answer:1, eEn:'Ibn al-Haytham proved that vision happens when light reflects off objects and enters the eye, overturning the old emission theory.', eAr:'ابن الهيثم أثبت إن الرؤية بتحصل لما الضوء ينعكس من الأجسام ويدخل العين، عكس النظرية القديمة.' },
-      { id:'M05', unit:'History', qEn:'What happens to the image inside a Camera Obscura when the pinhole is made smaller?', qAr:'إيه اللي بيحصل للصورة جوه الكاميرا أوبسكيورا (Camera Obscura) لما الثقب يكون أصغر؟', oEn:["It flips right-side up","It becomes sharper and more detailed","It turns into a color image","It disappears completely"], oAr:["بتتعدل وتبقى غير مقلوبة","دقتها بتزيد وبتبقى أوضح","بتتحول لصورة ملونة","بتختفي تماماً"], answer:1, eEn:'Ibn al-Haytham noted that the image is inverted and its sharpness increases as the pinhole gets smaller.', eAr:'ابن الهيثم وضح إن الصورة بتنعكس مقلوبة، وإن دقتها بتزيد كل ما الثقب يكون أصغر.' },
-      { id:'M06', unit:'History', qEn:'In 1725, what did Johann Heinrich Schulze discover about nitric acid, silver, and chalk?', qAr:'في سنة 1725، يوهان هاينرش شولز (Johann Heinrich Schulze) اكتشف إيه عن حمض النيتريك والفضة ومسحوق الطباشير؟', oEn:["They dissolve glass lenses","They darken when exposed to light","They reflect infrared rays","They produce color prints"], oAr:["إنهم بيدوّبوا العدسات الزجاجية","إن لونهم بيغمق لما بيتعرضوا للضوء","إنهم بيعكسوا الأشعة تحت الحمراء","إنهم بيطبعوا صور ملونة"], answer:1, eEn:'Schulze proved through experiment that the darkening of the mixture was caused by sunlight, not heat.', eAr:'شولز (Schulze) أثبت بالتجربة إن غمقان لون الخليط كان بسبب الضوء مش الحرارة.' },
-      { id:'M07', unit:'History', qEn:"Who captured the world's first permanent photograph in 1827 using Camera Obscura?", qAr:'مين اللي التقط أول صورة فوتوغرافية ثابتة في العالم سنة 1827 باستخدام الكاميرا أوبسكيورا (Camera Obscura)؟', oEn:["Joseph Nicéphore Niépce","Thomas Wedgwood","Louis Daguerre","Steven Sasson"], oAr:["جوزيف نيسفور نيبسي (Joseph Nicéphore Niépce)","توماس ويدجوود (Thomas Wedgwood)","لويس داجير (Louis Daguerre)","ستيفن ساسون (Steven Sasson)"], answer:0, eEn:'Niépce took the first permanent photograph from his window in 1827 after hours of exposure.', eAr:'جوزيف نيسفور نيبسي (Joseph Nicéphore Niépce) سجل أول صورة ثابتة في العالم من شباك أوضته سنة 1827.' },
-      { id:'M08', unit:'History', qEn:'In what year did the Daguerotype process reach the market?', qAr:'في سنة كام عملية الداجيروتايب (Daguerotype) نزلت الأسواق؟', oEn:["1827","1835","1837","1888"], oAr:["1827","1835","1837","1888"], answer:2, eEn:"Louis Daguerre's process reached commercial availability in 1837 as the Daguerotype.", eAr:'عملية لويس داجير (Louis Daguerre) وصلت لمرحلة غزو الأسواق سنة 1837 واتسمت داجيروتايب (Daguerotype).' },
-      { id:'M09', unit:'History', qEn:'Which chemical vapor did Louis Daguerre accidentally discover could develop underexposed silver iodide plates?', qAr:'إيه البخار اللي لويس داجير (Louis Daguerre) اكتشف بالصدفة إنه بيظهر الصور ناقصة التعريض على شرائح يوديد الفضة؟', oEn:["Chlorine vapor","Mercury vapor","Steam vapor","Nitrogen vapor"], oAr:["بخار الكلور","بخار الزئبق","بخار الماء","بخار النيتروجين"], answer:1, eEn:"A broken thermometer spilled mercury inside Daguerre's cabinet, revealing that mercury vapor developed the latent image.", eAr:'ترمومتر مكسور في دولاب داجير (Daguerre) خلاه يكتشف إن بخار الزئبق هو اللي سوّد وأظهر الصورة.' },
-      { id:'M10', unit:'History', qEn:'What historic photographic milestone did William Henry Fox Talbot achieve in 1835?', qAr:'إيه الإنجاز التاريخي اللي حققه وليام هنري فوكس تالبوت (William Henry Fox Talbot) سنة 1835؟', oEn:["Inventing roll film","Creating the first positive/negative print via contact printing","Launching the first commercial color film","Building the first digital sensor"], oAr:["اختراع الفيلم الملفوف","عمل أول صورة إيجابية من سلبية (Positive/Negative) بالطبع بالتلامس","إطلاق أول فيلم ملون تجاري","بناء أول حساس رقمي"], answer:1, eEn:'Talbot successfully produced the first positive/negative image of a lattice window by contact printing.', eAr:'تالبوت (Talbot) نجح يعمل أول صورة إيجابية من نيجاتيف لشباك باستخدام طريقة الطبع بالتلامس.' },
-      { id:'M11', unit:'History', qEn:'What was the famous slogan George Eastman used to market the 1888 Kodak camera?', qAr:'إيه الشعار المشهور اللي استخدمه جورج إيستمان (George Eastman) عشان يروج لكاميرا كوداك (Kodak) سنة 1888؟', oEn:["Capture the moment forever","You press the button, we do the rest","Photography for professionals only","See the light, shoot the truth"], oAr:["التقط اللحظة للأبد","اضغط على الزر ونحن نقوم بالباقي","التصوير للمحترفين فقط","شوف الضوء وصور الحقيقة"], answer:1, eEn:"Eastman's slogan highlighted how easy the portable roll-film Kodak camera was for everyday users.", eAr:'شعار كوداك (Kodak) "اضغط على الزر ونحن نقوم بالباقي" كان بيوضح سهولة استخدام الكاميرا لغير المتخصصين.' },
-      { id:'M12', unit:'History', qEn:'What was the first commercial color film launched by the Lumière brothers in 1907?', qAr:'إيه أول فيلم ملون تجاري أطلقه الأخوان لومير (Lumière) سنة 1907؟', oEn:["Kodachrome","Autochrome","Ektachrome","Daguerotype"], oAr:["كوداكروم (Kodachrome)","أوتوكروم (Autochrome)","إيكتاكروم (Ektachrome)","داجيروتايب (Daguerotype)"], answer:1, eEn:'Autochrome used glass plates coated with colored starch grains acting as color filters.', eAr:'فيلم أوتوكروم (Autochrome) كان عبارة عن لوح زجاجي فيه حبيبات نشا ملونة بتشتغل كمرشحات لونية.' },
-      { id:'M13', unit:'History', qEn:'Who built the first digital camera in 1975 at Eastman Kodak with a resolution of about 0.01 megapixels?', qAr:'مين اللي بنى أول كاميرا رقمية سنة 1975 في شركة كوداك (Kodak) بدقة 0.01 ميجابكسل؟', oEn:["Willard Boyle","George Smith","Steven Sasson","James Clerk Maxwell"], oAr:["ويلارد بويل (Willard Boyle)","جورج سميث (George Smith)","ستيفن ساسون (Steven Sasson)","جيمس كليرك ماكسويل (James Clerk Maxwell)"], answer:2, eEn:'Engineer Steven Sasson built the first filmless digital camera in 1975 at Kodak.', eAr:'المهندس ستيفن ساسون (Steven Sasson) هو اللي صمم أول كاميرا ديجيتال سنة 1975 وأثبت إن التصوير من غير فيلم ممكن.' },
-      { id:'M14', unit:'History', qEn:'Which sensor technology did Willard Boyle and George Smith invent at Bell Labs in 1969?', qAr:'إيه تقنية الحساس الضوئي اللي اخترعها ويلارد بويل (Willard Boyle) وجورج سميث (George Smith) في مختبرات بيل (Bell Labs) سنة 1969؟', oEn:["CMOS","CCD","Bayer Filter","Roll Film"], oAr:["سيموس (CMOS)","سي سي دي (CCD)","فلتر باير (Bayer Filter)","الفيلم الملفوف"], answer:1, eEn:'Boyle and Smith invented the Charge-Coupled Device (CCD) sensor used in early digital cameras.', eAr:'الاتنين اخترعوا حساس الـ CCD اللي اعتمدت عليه أوائل الكاميرات الرقمية.' },
-      { id:'M15', unit:'Composition', qEn:'What are the two main sides into which the concept of an image is divided?', qAr:'مفهوم الصورة بيتقسم لجانبين رئيسيين، إيه هما؟', oEn:["Color and Black & White","Design side and Technological side","Indoor and Outdoor","Static and Dynamic"], oAr:["الألوان والأبيض والأسود","جانب التصميم والجانب التكنولوجي","التصوير الداخلي والخارجي","الثابت والمتحرك"], answer:1, eEn:'An image consists of a design side (angles, shot sizes, balance) and a technological side (camera, lights, rigs).', eAr:'الصورة ليها جانب تصميمي (الزوايا والأحجام والتوازن) وجانب تكنولوجي (الكاميرا والإضاءة ومعدات الحركة).' },
-      { id:'M16', unit:'Composition', qEn:'What is the approximate mathematical ratio of the Golden Section?', qAr:'النسبة الرياضية التقريبية للقطاع الذهبي (Golden Section) كام؟', oEn:["1 : 1.0","1 : 1.618","1 : 2.5","1 : 3.14"], oAr:["1 : 1.0","1 : 1.618","1 : 2.5","1 : 3.14"], answer:1, eEn:'The Golden Section ratio is approximately 1 : 1.618, found throughout nature and classic architecture.', eAr:'نسبة القطاع الذهبي تقريباً 1 : 1.618، وموجودة في الطبيعة والعمارة زي الأهرامات.' },
-      { id:'M17', unit:'Composition', qEn:'What psychological effect does Symmetry in composition give the viewer?', qAr:'السيمترية (Symmetry) في الخطوط والمساحات بتدي المشاهد إحساس بإيه؟', oEn:["Chaos and panic","Rhythm and mental comfort","Extreme isolation","Vertical imbalance"], oAr:["فوضى وتوتر","إيقاع وراحة للذهن","عزلة شديدة","اختلال في التوازن الرأسي"], answer:1, eEn:'Symmetry balances matching halves of the frame, creating harmony, rhythm, and visual comfort.', eAr:'السيمترية بتخلي نصفي الكادر متماثلين فبتدي جمال وإيقاع وراحة للعين والذهن.' },
-      { id:'M18', unit:'Composition', qEn:'What is "Headroom" in frame borders composition?', qAr:'إيه المقصود بـ "المساحة فوق الرأس (Headroom)" في قواعد حدود الصورة؟', oEn:["The space between the subject's eyes and nose","The empty space between the top of the head and the upper frame edge","The background blur behind the head","The light falling directly on top of the head"], oAr:["المسافة بين العين والمناخير","المساحة الفاضية بين أعلى الرأس وحافة الكادر العلوية","عزل الخلفية ورا الرأس","الإضاءة اللي نازلة فوق الرأس"], answer:1, eEn:'Too much or too little headroom creates a feeling of vertical imbalance in the frame.', eAr:'المساحة فوق الرأس هي الفراغ بين رأس الممثل وأعلى الكادر، ولو زادت أو قلت بتعمل اختلال في التوازن الرأسي.' },
-      { id:'M19', unit:'Composition', qEn:'Why should you avoid cutting a subject directly at their body joints when framing?', qAr:'ليه المفروض نتجنب القطع عند مفاصل الممثل في حدود الكادر؟', oEn:["It lowers the ISO","It makes the image feel incomplete and visually awkward","It causes chromatic aberration","It changes the white balance"], oAr:["بيقلل الـ ISO","بيخلق إحساس إن فيه حاجة ناقصة وشكل غير مريح في الصورة","بيسبب زيغ لوني","بيغير توازن اللون الأبيض"], answer:1, eEn:'Cutting on joints or letting subjects lean directly on frame edges makes the composition feel incomplete.', eAr:'التلامس مع حواف الكادر أو القطع عند المفاصل بيخلي المشاهد يحس إن الصورة ناقصة ومش مريحة.' },
-      { id:'M20', unit:'Composition', qEn:'When is it acceptable to break the standard rules of composition?', qAr:'إمتى مسموح نكسر قواعد التكوين الأساسية؟', oEn:["Only when using a zoom lens","Based on the artistic vision of the photographer or director","Only during daylight","Never under any circumstances"], oAr:["لما نستخدم عدسة زوم بس","حسب الرؤية الفنية للمصور أو المخرج","في ضوء النهار بس","مش مسموح أبداً"], answer:1, eEn:'Composition rules can be intentionally broken to serve the artistic vision of the photographer or director.', eAr:'قواعد التكوين بتتكسر بس لما يكون ده بيخدم الرؤية الفنية للمصور أو للمخرج.' },
-      { id:'M21', unit:'Shots & Angles', qEn:'Which shot size is used at the beginning of a film to show the overall location of events?', qAr:'إيه حجم اللقطة اللي بيبدأ بيه الفيلم عشان يوضح المكان العام اللي بتدور فيه الأحداث؟', oEn:["Close-up Shot","Medium Shot","Establishing / Extreme Long Shot","American Shot"], oAr:["اللقطة القريبة (Close-up)","اللقطة المتوسطة (Medium Shot)","اللقطة التأسيسية (Establishing / Extreme Long Shot)","اللقطة الأمريكية (American Shot)"], answer:2, eEn:'The Establishing Shot (Extreme Long Shot) introduces the setting, like a wide view of a neighborhood or castle.', eAr:'اللقطة التأسيسية (Establishing Shot) لقطة واسعة جداً بتوضح المكان اللي هتحصل فيه الأحداث.' },
-      { id:'M22', unit:'Shots & Angles', qEn:'How much of the human body is visible in a Long Shot (LS)?', qAr:'قد إيه من جسم الإنسان بيظهر في اللقطة الواسعة (Long Shot)؟', oEn:["Face only","From head to waist","Two-thirds of the body down to the knees","The entire body from head to toe"], oAr:["الوش بس","من الرأس لحد الوسط","تلتين الجسم لحد الركب","الجسم كامل من قمة الرأس لحد القدمين"], answer:3, eEn:'A Long Shot shows the full body from head to toe along with part of the surrounding location.', eAr:'اللقطة الواسعة (Long Shot) بيظهر فيها الجسم كله من الرأس للرجلين ومعاه جزء من المكان.' },
-      { id:'M23', unit:'Shots & Angles', qEn:'What defines an "American Shot" (Medium Long Shot)?', qAr:'إيه اللي بيميز "اللقطة الأمريكية (American Shot)"؟', oEn:["Shows only the eyes","Shows two-thirds of the body down to the knees","Shows the body up to the waist only","Shows an entire city from above"], oAr:["بتبين العيون بس","بتبين تلتين الجسم لحد منطقة الركبتين","بتبين الجسم لحد الوسط بس","بتبين مدينة كاملة من فوق"], answer:1, eEn:'The American Shot captures two-thirds of the body, framing from the head down to the knees.', eAr:'اللقطة الأمريكية (American Shot) بيظهر فيها تلتين الجسم بس يعني لحد الركب.' },
-      { id:'M24', unit:'Shots & Angles', qEn:'What is captured in a "Medium Shot" (MS)?', qAr:'إيه اللي بيظهر في "اللقطة المتوسطة (Medium Shot)"؟', oEn:["The body up to the waist only","The full body from head to toe","A single pupil of an eye","Only a word in a headline"], oAr:["الجسم لحد منطقة الخصر (الوسط) بس","الجسم كامل من الرأس للقدم","حدقة العين بس","كلمة واحدة في عنوان"], answer:0, eEn:'A Medium Shot frames the subject from the head down to the waist.', eAr:'اللقطة المتوسطة (Medium Shot) بيظهر فيها الجسم لحد منطقة الوسط بس.' },
-      { id:'M25', unit:'Shots & Angles', qEn:'Which shot focuses on a very tiny detail such as the pupil of an eye or a single word in a headline?', qAr:'إيه اللقطة اللي بتظهر جزء دقيق جداً زي حدقة عين أو كلمة في عنوان؟', oEn:["Close-up","Medium Close-up","Very Big Close Shot / Extreme Close-up","Long Shot"], oAr:["اللقطة القريبة (Close-up)","اللقطة المتوسطة القريبة (Medium Close-up)","اللقطة القريبة جداً جداً (Extreme Close-up)","اللقطة الواسعة (Long Shot)"], answer:2, eEn:'An Extreme Close-up (Very Big Close Shot) isolates a minute detail like a pen tip or pupil.', eAr:'اللقطة القريبة جداً جداً (Extreme Close-up) بتركز على تفصيلة دقيقة جداً زي حدقة العين أو قلم.' },
-      { id:'M26', unit:'Shots & Angles', qEn:'What impression does a High Angle shot give about the subject?', qAr:'الزاوية المرتفعة (High Angle) بتدي إيحاء بإيه عن الشخص أو الشيء المصور؟', oEn:["Power and dictatorship","Weakness, smallness, and compression","Objective neutrality","Gigantic height"], oAr:["القوة والديكتاتورية","الضآلة والانسحاق والانضغاط","الموضوعية والحياد","الضخامة والجبروت"], answer:1, eEn:'Shooting downward from above compresses the subject and suggests vulnerability, smallness, or defeat.', eAr:'الكاميرا لما بتكون فوق وباصة لتحت بتضغط الشكل وتدي إحساس بالانسحاق والضآلة والتدني.' },
-      { id:'M27', unit:'Shots & Angles', qEn:'When is a Low Angle shot typically used in visual storytelling?', qAr:'إمتى بنستخدم الزاوية المنخفضة (Low Angle) في التصوير؟', oEn:["To show the subject as weak and defeated","To suggest power, authority, and gigantic presence","To keep realistic dimensions unchanged","To record facts without any bias"], oAr:["عشان نبين إن الشخصية ضعيفة ومكسورة","عشان ندي إيحاء بالسلطة والجبروت والضخامة","عشان نحافظ على الأبعاد الواقعية زي ما هي","عشان نسجل الحقايق بحياد"], answer:1, eEn:'Looking upward from below makes the subject look larger than life, conveying authority and dominance.', eAr:'الزاوية المنخفضة بتخلي الكاميرا تحت وباصة لفوق فبتدي إحساس بالجبروت والسلطة والضخامة.' },
-      { id:'M28', unit:'Shots & Angles', qEn:'What characterizes an Eye-level angle in camera work?', qAr:'إيه اللي بيميز زاوية مستوى العين (Eye-level Angle)؟', oEn:["It exaggerates the subject's height","It is objective, takes facts as they are, and avoids power dynamics","It makes the subject look oppressed","It distorts straight lines"], oAr:["بتضخم طول الشخصية","موضوعية وبتنقل الحقيقة زي ما هي ومفيهاش انحياز لأي قوة","بتبين الشخصية مظلومة وضعيفة","بتعمل تشويه في الخطوط المستقيمة"], answer:1, eEn:'Eye-level angle stays on the same horizontal plane, presenting reality objectively without leaning toward any power dynamic.', eAr:'زاوية مستوى العين (Eye-level) موضوعية، بتاخد الحقايق زي ما هي ومبتنحازش لأي طرف قوة عكس الزاوية المنخفضة أو المرتفعة.' },
-      { id:'M29', unit:'Cameras', qEn:"What is the main function of the camera's image sensor?", qAr:'إيه الوظيفة الأساسية للسينسور (Image Sensor) جوه الكاميرا الرقمية؟', oEn:["Storing photos on memory cards","Converting the optical image into electrical signals","Focusing the lens automatically","Controlling the flash speed"], oAr:["تخزين الصور على كارت الميموري","تحويل الصورة البصرية لإشارات كهربائية","ظبط الفوكس تلقائياً","التحكم في سرعة الفلاش"], answer:1, eEn:'The sensor is a thin silicon chip that converts incoming light into electrical signals.', eAr:'السينسور (Sensor) شريحة سيليكون رقيقة بتحول الضوء والصورة البصرية لإشارات كهربائية.' },
-      { id:'M30', unit:'Cameras', qEn:'Which two types of image sensors are most common in digital cameras?', qAr:'إيه أكتر نوعين سينسور (Image Sensor) انتشاراً في الكاميرات الرقمية؟', oEn:["OVF and EVF","CCD and CMOS","RAW and JPEG","ENG and EFP"], oAr:["OVF و EVF","CCD و CMOS","RAW و JPEG","ENG و EFP"], answer:1, eEn:'CCD and CMOS are the two most widely used digital camera sensor types.', eAr:'أكتر نوعين مستشعرات شيوعاً هما CCD و CMOS.' },
-      { id:'M31', unit:'Cameras', qEn:'Which internal part lets an SLR/DSLR photographer view the scene optically through the lens without parallax error?', qAr:'إيه الجزء اللي بيخلي مصور الـ SLR و DSLR يشوف المشهد من خلال العدسة مباشرة من غير خطأ منظور؟', oEn:["Memory card","Mirror and Pentaprism","Electronic shutter","Neutral density filter"], oAr:["كارت الذاكرة","المرآة والمنشور الخماسي (Pentaprism)","الغالق الإلكتروني","فلتر محايد (ND)"], answer:1, eEn:'SLR and DSLR cameras reflect light off an angled mirror through a pentaprism to the optical viewfinder.', eAr:'كاميرات SLR و DSLR بتعكس الضوء عن طريق مراية ومنشور خماسي (Pentaprism) لمحدد الرؤية البصري.' },
-      { id:'M32', unit:'Cameras', qEn:'What is the key structural advantage of a Mirrorless camera over a DSLR?', qAr:'إيه الميزة الأساسية في تصميم الكاميرات عديمة المرآة (Mirrorless) عن الـ DSLR؟', oEn:["It uses film instead of a sensor","It removes the mirror mechanism, making it lighter, smaller, and faster","It has longer battery life than DSLR","It cannot change lenses"], oAr:["بتستخدم فيلم بدل السينسور","مفيهاش مراية فبتكون أصغر وأخف وأسرع في التصوير","بطاريتها بتقعد أكتر من DSLR","مينفعش تغير عدساتها"], answer:1, eEn:'Removing the mechanical mirror lets Mirrorless cameras be more compact, lighter, and faster in burst shooting.', eAr:'الاستغناء عن المراية الميكانيكية بيخلي كاميرات Mirrorless أخف وزناً وأصغر حجماً وأسرع في التصوير المتتابع.' },
-      { id:'M33', unit:'Cameras', qEn:'Why do DSLR cameras generally have longer battery life than Mirrorless cameras?', qAr:'ليه بطارية كاميرات الـ DSLR عادةً بتقعد أطول من كاميرات الـ Mirrorless؟', oEn:["DSLRs do not have image sensors","DSLRs use an optical viewfinder instead of a constantly powered electronic screen","Mirrorless cameras use flash constantly","DSLRs have smaller memory cards"], oAr:["الـ DSLR مفيهاش سينسور","الـ DSLR بتستخدم معين منظر بصري (OVF) مش شاشة إلكترونية شغالة على طول","الـ Mirrorless بتشغل الفلاش على طول","الـ DSLR كارت الميموري فيها أصغر"], answer:1, eEn:'Continuous power to the EVF or rear LCD in Mirrorless cameras drains the battery faster than an OVF.', eAr:'الـ Mirrorless بتشغل الشاشة أو الـ EVF بشكل مستمر وده بيستهلك البطارية أسرع من المعين البصري.' },
-      { id:'M34', unit:'Cameras', qEn:'What does the Image Processor inside a camera do?', qAr:'إيه وظيفة المعالج (Image Processor) جوه الكاميرا؟', oEn:["Moves the camera on a crane","Processes sensor data, reduces noise, and adjusts color","Focuses light rays onto the sensor","Physically blocks dust"], oAr:["بيحرك الكاميرا على كرين","بيعالج بيانات السينسور ويقلل النويز ويظبط الألوان","بيجمع الضوء على السينسور","بيمنع التراب"], answer:1, eEn:'The image processor handles raw sensor data, noise reduction, color processing, and burst speed.', eAr:'المعالج هو المسؤول عن معالجة البيانات اللي جاية من السينسور، وتقليل التشويش (Noise) وظبط الألوان.' },
-      { id:'M35', unit:'Cameras', qEn:'What do the acronyms ENG and EFP stand for in television cameras?', qAr:'إيه معنى اختصار ENG و EFP في كاميرات التليفزيون؟', oEn:["Electronic News Gathering & Electronic Field Production","Exposure Noise Gain & Electronic Focus Point","Extended Night Grid & Easy Frame Preview","Energy Net Generator & External Flash Port"], oAr:["جمع الأخبار إلكترونياً والإنتاج الميداني الإلكتروني (ENG / EFP)","التحكم في الضوضاء ونقطة التركيز","التصوير الليلي ومعاينة الكادر","مولد الطاقة ومنفذ الفلاش"], answer:0, eEn:'Television broadcast cameras are categorized for Electronic News Gathering (ENG) and Electronic Field Production (EFP).', eAr:'كاميرات التليفزيون الإخبارية والميدانية بتعرف باسم ENG و EFP.' },
-      { id:'M36', unit:'Exposure', qEn:'What are the three elements of the Exposure Triangle?', qAr:'إيه التلات عناصر الأساسية في مثلث التعريض الضوئي (Exposure Triangle)؟', oEn:["White Balance, Focus, Zoom","Aperture (f-stop), Shutter Speed, ISO","Key Light, Fill Light, Backlight","Lens, Sensor, Memory Card"], oAr:["توازن الأبيض والفوكس والزوم","فتحة العدسة (f-stop) وسرعة الغالق (Shutter) والحساسية (ISO)","الإضاءة الأساسية والمالئة والخلفية","العدسة والسينسور وكارت الذاكرة"], answer:1, eEn:'Exposure depends on Aperture (f-stop), Shutter Speed, and ISO sensitivity.', eAr:'التعريض الضوئي بيعتمد على فتحة العدسة وسرعة الغالق وحساسية السينسور للضوء (ISO).' },
-      { id:'M37', unit:'Exposure', qEn:'What happens to shadow areas in an underexposed photograph?', qAr:'إيه اللي بيحصل لمناطق الظلال في الصورة اللي فيها تعريض ناقص (Underexposure)؟', oEn:["They become overly bright and washed out","They lose tonal detail and turn pure black","They become sharper","They shift toward blue automatically"], oAr:["بتبقى ساطعة أوي وبتبيض","بتفقد درجات وتفاصيل الظلال وتبقى سودة","حدتها بتزيد","بتقلب أزرق لوحدها"], answer:1, eEn:'Underexposure loses tonal detail in the shadows, while overexposure loses detail in the highlights.', eAr:'التعريض الناقص بيفقد تفاصيل مناطق الظلال، عكس التعريض الزائد اللي بيفقد تفاصيل الإضاءة العالية.' },
-      { id:'M38', unit:'Exposure', qEn:'What is the standard ISO range covered in this course?', qAr:'إيه نطاق الـ ISO المعتمد في المنهج بتاعنا؟', oEn:["10 to 800","50 to 6400+","100 to 1600 only","200 to 3200 only"], oAr:["من 10 لـ 800","من 50 لـ 6400+","من 100 لـ 1600 فقط","من 200 لـ 3200 فقط"], answer:1, eEn:'Our course lists the ISO sensitivity range starting from 50 up to 6400+.', eAr:'نطاق الحساسية (ISO) في المنهج بيبدأ من 50 لحد 6400+.' },
-      { id:'M39', unit:'Exposure', qEn:'Which shutter speed type should you choose to freeze fast-moving action like a running athlete?', qAr:'نستخدم إيه من سرعات الغالق (Shutter Speed) عشان نثبّت حركة سريعة زي لاعب بيجري؟', oEn:["Slow shutter speed (e.g., 1/4 sec)","Fast shutter speed (e.g., 1/1000 sec)","Bulb mode for 4 seconds","Aperture f/22 only"], oAr:["سرعة غالق بطيئة زي 1/4 ثانية","سرعة غالق عالية زي 1/1000 ثانية","وضع Bulb لمدة 4 ثواني","فتحة عدسة f/22 فقط"], answer:1, eEn:'Fast shutter speeds freeze motion, whereas slow shutter speeds intentionally blur movement.', eAr:'سرعة الغالق العالية بتثبت الحركة السريعة، والسرعة البطيئة بتسجل أثر الحركة (Blur).' },
-      { id:'M40', unit:'Exposure', qEn:'What does a smaller f-number like f/1.4 indicate compared to f/16?', qAr:'الرقم البؤري الصغير زي f/1.4 بيدل على إيه مقارنة بـ f/16؟', oEn:["A narrower aperture that lets in less light","A wider aperture that lets in more light","A slower shutter speed","A higher ISO value"], oAr:["فتحة عدسة ضيقة وبتدخل ضوء أقل","فتحة عدسة واسعة وبتدخل ضوء أكتر","سرعة غالق أبطأ","قيمة ISO أعلى"], answer:1, eEn:'A smaller f-stop number means a larger diaphragm opening, letting more light reach the sensor and creating shallower depth of field.', eAr:'كل ما الرقم البؤري يصغر زي f/1.4 فتحة العدسة بتوسع وبتدخل ضوء أكتر وبتقلل عمق الميدان.' },
-      { id:'M41', unit:'Exposure', qEn:'How is the f-number (N) calculated mathematically?', qAr:'الرقم البؤري (N) بيتحسب إزاي رياضياً؟', oEn:["N = D / f","N = f / D (Focal length divided by aperture diameter)","N = f × D","N = ISO / f"], oAr:["N = D / f","N = f / D (البعد البؤري على قطر فتحة العدسة)","N = f × D","N = ISO / f"], answer:1, eEn:'The f-number equals the lens focal length divided by the diameter of the aperture opening.', eAr:'الرقم البؤري ناتج من قسمة البعد البؤري للعدسة على قطر فتحة العدسة.' },
-      { id:'M42', unit:'Exposure', qEn:'Which built-in camera metering mode measures light from a very small, specific area of the frame?', qAr:'إيه وضع قياس الضوء (Metering Mode) اللي بيقيس الضوء من نقطة صغيرة ومحددة جداً في الكادر؟', oEn:["Matrix / Evaluative","Center-weighted","Spot Metering","Auto Flash"], oAr:["Matrix / Evaluative","Center-weighted","القياس النقطي (Spot Metering)","الفلاش التلقائي"], answer:2, eEn:'Spot Metering reads light from a tiny targeted area of the scene for precise exposure control.', eAr:'وضع Spot Metering بيقيس الإضاءة من منطقة صغيرة ومحددة أوي جوه الصورة.' },
-      { id:'M43', unit:'Lenses', qEn:'What chemical coating is typically applied to lens glass to reduce reflections and stray rays?', qAr:'إيه المادة الكيميائية اللي بيتطلي بيها سطح العدسة عشان تقلل الانعكاسات والأشعة الشاردة؟', oEn:["Silver nitrate","Magnesium fluoride","Sodium chloride","Mercury oxide"], oAr:["نترات الفضة","فلوريد الماغنسيوم (Magnesium Fluoride)","كلوريد الصوديوم","أكسيد الزئبق"], answer:1, eEn:'Lenses are coated with a thin layer of magnesium fluoride to cancel reflections, often giving a blue, amber, or magenta tint.', eAr:'العدسة بتتغطى بطبقة رقيقة من فلوريد الماغنسيوم (Magnesium Fluoride) عشان تحميها وتقلل الانعكاسات.' },
-      { id:'M44', unit:'Lenses', qEn:'In the Law of Diagonal, what standard full-frame sensor size is used in our course?', qAr:'في قانون الوتر (Law of Diagonal)، مقاس السينسور القياسي كام في المنهج بتاعنا؟', oEn:["16×24 mm","24×36 mm","36×48 mm","12×18 mm"], oAr:["16×24 مم","24×36 mm","36×48 مم","12×18 مم"], answer:1, eEn:'The Law of Diagonal uses the 35mm film/full-frame dimensions of 24×36 mm.', eAr:'قانون الوتر بيتحسب على أبعاد إطار 35 مم اللي هي 24×36 mm.' },
-      { id:'M45', unit:'Lenses', qEn:'According to the Law of Diagonal (24×36 mm), which focal length is the Normal Lens?', qAr:'حسب قانون الوتر لإطار 24×36 mm، أي بعد بؤري بيعتبر العدسة القياسية (Normal Lens)؟', oEn:["28mm","35mm","43mm","85mm"], oAr:["28mm","35mm","43mm","85mm"], answer:2, eEn:'The diagonal of 24×36 mm is √(36² + 24²) ≈ 43 mm, so 43mm is the exact Normal Lens value.', eAr:'طول الوتر لإطار 24×36 mm هو √(36² + 24²) ≈ 43 mm، عشان كده الإجابة هي 43mm.' },
-      { id:'M46', unit:'Lenses', qEn:'Which focal length range defines a Wide-Angle static lens in this course?', qAr:'إيه نطاق البعد البؤري للعدسة الواسعة (Wide-Angle) الثابتة في المنهج؟', oEn:["16mm–35mm (mainly 16mm)","50mm–200mm (mainly 50mm)","100mm–400mm","8mm–12mm only"], oAr:["من 16mm لـ 35mm (وبالأساس 16mm)","من 50mm لـ 200mm (وبالأساس 50mm)","من 100mm لـ 400mm","من 8mm لـ 12mm بس"], answer:0, eEn:'Wide-angle lenses are static lenses ranging from 16mm–35mm (mainly 16mm) that expand the field of view and increase depth of field.', eAr:'عدسات الوايد أنجل (Wide-Angle) ثابتة ونطاقها من 16mm لـ 35mm وبالأساس 16mm، وبتدينا زاوية رؤية واسعة.' },
-      { id:'M47', unit:'Lenses', qEn:'Which lens type is static, covers 50mm–200mm (mainly 50mm), compresses distance, and reduces depth of field?', qAr:'إيه نوع العدسة الثابتة اللي نطاقها من 50mm لـ 200mm (وبالأساس 50mm) وبتضغط المسافة وتقلل عمق الميدان؟', oEn:["Wide-Angle lens","Telephoto lens","Fisheye lens","Macro lens"], oAr:["عدسة Wide-Angle","عدسة تيليفوتو (Telephoto)","عدسة عين السمكة (Fisheye)","عدسة ماكرو (Macro)"], answer:1, eEn:'In this course, Telephoto lenses are static lenses from 50mm–200mm (mainly 50mm), ideal for portraits and sports.', eAr:'في المنهج ده عدسة التيليفوتو (Telephoto) ثابتة ونطاقها 50mm–200mm (وبالأساس 50mm)، فـ 50mm بتتحسب تيليفوتو.' },
-      { id:'M48', unit:'Lenses', qEn:'Why do most Prime lenses require a Focus Puller during professional shoots?', qAr:'ليه معظم عدسات البرايم (Prime Lenses) بتحتاج مساعد مصور اسمه Focus Puller؟', oEn:["They have no zoom ring","They do not support autofocus","They have no glass coating","They cannot be mounted on tripods"], oAr:["مفيهاش زوم","مبتدعمش الأوتوفوكس (Autofocus)","مفيهاش طلاء حماية","مبتركبش على ترايبود"], answer:1, eEn:'Prime lenses (16mm–100mm, mainly 35mm) deliver higher optical quality but do not support autofocus, so a Focus Puller adjusts focus manually.', eAr:'عدسات البرايم (Prime) مبتدعمش الـ Autofocus فعشان كده بنحتاج Focus Puller يظبط التركيز يدوياً.' },
-      { id:'M49', unit:'Lenses', qEn:'Why is the 18–55mm Zoom lens called the "all-in-one" lens in this course?', qAr:'ليه عدسة الزوم 18–55mm بتعتبر عدسة "الكل في واحد" في المنهج بتاعنا؟', oEn:["It only shoots macro photos","It covers 18mm wide, 35mm prime, and 50mm telephoto in one lens","It has no moving parts","It only works with black-and-white film"], oAr:["بتصور ماكرو بس","بتغطي 18mm وايد، و35mm برايم، و50mm تيليفوتو في عدسة واحدة","مفيهاش أجزاء متحركة","بتشتغل أبيض وأسود بس"], answer:1, eEn:'The non-static 18–55mm zoom lens has a slider covering wide (18mm), prime (35mm), and telephoto (50mm).', eAr:'عدسة الزوم 18–55mm مش ثابتة وبتغطي الوايد (18mm) والبرايم (35mm) والتيليفوتو (50mm) في عدسة واحدة.' },
-      { id:'M50', unit:'Lenses', qEn:'Which lens produces up to a 180-degree field of view with strong barrel distortion that curves straight lines?', qAr:'إيه العدسة اللي زاوية رؤيتها بتوصل لـ 180 درجة وبتخلي الخطوط المستقيمة منحنية؟', oEn:["Prime lens","Fisheye lens","Mirror lens","Telephoto lens"], oAr:["عدسة برايم (Prime)","عدسة عين السمكة (Fisheye)","العدسة المراوية (Mirror)","عدسة تيليفوتو (Telephoto)"], answer:1, eEn:'Fisheye lenses are ultra-wide lenses offering up to 180° vision with curved optical distortion for creative shots.', eAr:'عدسة عين السمكة (Fisheye) واسعة جداً وبتوصل لـ 180 درجة وبتدي تشويه منحني مميز.' },
-      { id:'M51', unit:'Lenses', qEn:'What does a 3:1 magnification ratio mean on a Macro lens?', qAr:'نسبة 3:1 في عدسة الماكرو (Macro) معناها إيه؟', oEn:["The subject appears 3 times smaller than the sensor","The subject appears 3 times larger than the sensor size","The lens has 3 zoom sliders","The aperture is locked at f/3"], oAr:["الجسم بيظهر أصغر 3 مرات من السينسور","الجسم بيظهر أكبر 3 مرات من حجم السينسور","العدسة فيها 3 حلقات زوم","فتحة العدسة ثابتة على f/3"], answer:1, eEn:'On a Macro lens (typically 50mm, 100mm, or 150mm; mainly 100mm), 1:1 is life-size on the sensor and 3:1 enlarges it 3×.', eAr:'نسبة 1:1 بتظهر الشيء بحجمه الحقيقي على السينسور، ونسبة 3:1 بتكبره 3 أضعاف حجم السينسور.' },
-      { id:'M52', unit:'Lenses', qEn:'How does a Mirror lens control the amount of light entering the camera?', qAr:'العدسة المراوية (Mirror Lens) بتتحكم في كمية الضوء الداخلة للكاميرا إزاي؟', oEn:["With an electronic diaphragm","With neutral density (ND) filters instead of a diaphragm","With a zoom slider","By rotating the secondary mirror"], oAr:["عن طريق ديافراجم إلكتروني","عن طريق فلاتر محايدة (ND Filters) بدل الديافراجم","عن طريق حلقة الزوم","عن طريق لف المراية"], answer:1, eEn:'Mirror lenses use reflection instead of refraction, lack a diaphragm, and rely on neutral density filters to control light.', eAr:'العدسات المراوية مفيهاش ديافراجم للتحكم في الضوء وبتستخدم فلاتر محايدة بدلاً منه.' },
-      { id:'M53', unit:'Depth of Field', qEn:'What is the definition of Depth of Field (DoF)?', qAr:'إيه تعريف عمق الميدان (Depth of Field)؟', oEn:["The width of the camera sensor","The distance in front of the lens where objects appear sharply in focus","The total brightness of a flash unit","The speed of the camera shutter"], oAr:["عرض سينسور الكاميرا","المسافة اللي قدام العدسة واللي بتظهر فيها الأجسام حادة التفاصيل في الفوكس","شدة إضاءة الفلاش","سرعة الغالق"], answer:1, eEn:'Depth of field is the zone of acceptable sharpness in front of the lens despite varying object distances.', eAr:'عمق الميدان هو المسافة قدام العدسة اللي بتظهر فيها الأجسام في حالة وضوح وحدة تفاصيل رغم اختلاف بعدها.' },
-      { id:'M54', unit:'Depth of Field', qEn:'Which combination produces the greatest (deepest) Depth of Field?', qAr:'أي اختيار من دول بيدينا أكبر عمق ميدان (Deep Depth of Field)؟', oEn:["Long focal length, wide aperture (f/1.4), close subject","Short focal length, narrow aperture (f/22), distant subject","Long focal length, wide aperture (f/2), distant subject","Short focal length, wide aperture (f/1.8), close subject"], oAr:["بعد بؤري طويل، فتحة واسعة f/1.4، جسم قريب","بعد بؤري قصير، فتحة ضيقة f/22، جسم بعيد","بعد بؤري طويل، فتحة واسعة f/2، جسم بعيد","بعد بؤري قصير، فتحة واسعة f/1.8، جسم قريب"], answer:1, eEn:'Short focal lengths, high f-numbers (narrow apertures), and greater subject-to-camera distance all increase DoF.', eAr:'عمق الميدان بيزيد كل ما البعد البؤري يقصر، والرقم البؤري يعلى (فتحة أضيق)، والمسافة بين الكاميرا والجسم تزيد.' },
-      { id:'M55', unit:'WB', qEn:'What scale is used to measure the color temperature of light in White Balance?', qAr:'إيه المقياس اللي بنقيس بيه درجة حرارة اللون في توازن الأبيض (White Balance)؟', oEn:["Celsius (°C)","Kelvin (K)","ISO units","f-stops"], oAr:["سيلزيوس (°C)","كلفن (K)","وحدات ISO","f-stops"], answer:1, eEn:'Color temperature is measured in Kelvin (K), describing warm (yellow) vs. cool (blue) light sources.', eAr:'درجة حرارة الضوء بتتقاس بمقياس الكلفن (K).' },
-      { id:'M56', unit:'WB', qEn:'When shooting inside a room lit by yellow/warm tungsten light, which WB value should you use to balance it?', qAr:'لو بتصور في أوضة إضاءتها صفرا أو دافية (تنجستن)، تظبط الـ White Balance على كام؟', oEn:["5600K","3200K","10000K","1500K"], oAr:["5600K","3200K","10000K","1500K"], answer:1, eEn:'In this course, warm/yellow room light is balanced using the specific value of 3200K.', eAr:'الإضاءة الصفرا الدافية بنوازنها باستخدام القيمة الثابتة 3200K.' },
-      { id:'M57', unit:'WB', qEn:'Which continuous light source produces a soft, diffused beam and is exemplified by Kino Flo fixtures?', qAr:'إيه مصدر الإضاءة المستمرة اللي بيدي ضوء ناعم ومنتشر ومن أشهر أمثلته كينو فلو (Kino Flo)؟', oEn:["Tungsten light","Fluorescent light","Flash light","Candlelight"], oAr:["إضاءة التنجستن (Tungsten)","إضاءة الفلورسنت (Fluorescent)","إضاءة الفلاش (Flash)","ضوء الشموع"], answer:1, eEn:'Fluorescent lights like Kino Flo are continuous sources widely used for soft, even illumination.', eAr:'إضاءة الفلورسنت (Fluorescent) زي الكينو فلو (Kino Flo) إضاءة مستمرة وناعمة ومنتشرة.' },
-      { id:'M58', unit:'Lighting', qEn:'In the standard Three-Point Lighting ratio, what are the typical power percentages for Key, Fill, and Backlight?', qAr:'في التوزيع القياسي للإضاءة التلاتية (Three-Point Lighting)، نسب الإضاءة الأساسية (Key) والمالئة (Fill) والخلفية (Backlight) كام؟', oEn:["Key 30%, Fill 50%, Backlight 20%","Key 50%, Fill 30%, Backlight 20%","Key 70%, Fill 20%, Backlight 10%","Key 40%, Fill 40%, Backlight 20%"], oAr:["أساسية 30%، مالئة 50%، خلفية 20%","أساسية 50%، مالئة 30%، خلفية 20%","أساسية 70%، مالئة 20%، خلفية 10%","أساسية 40%، مالئة 40%، خلفية 20%"], answer:1, eEn:'The course diagram specifies Key Light 50%, Fill Light 30%, and Backlight 20%.', eAr:'نسب الإضاءة في التوزيع القياسي هي: الأساسية 50%، المالئة 30%، والخلفية (Backlight) 20%.' },
-      { id:'M59', unit:'Lighting', qEn:'Which classic portrait lighting style places light directly above and in front of the face to create a butterfly-shaped shadow under the nose?', qAr:'إيه أسلوب إضاءة البورتريه اللي بيسقط الضوء قدام الوجه مباشرة عشان يعمل ظل شكل فراشة تحت المناخير؟', oEn:["Rembrandt Lighting","Butterfly Lighting","Split Lighting","Rim Lighting"], oAr:["إضاءة رامبرانت (Rembrandt)","إضاءة الفراشة (Butterfly)","الإضاءة المنقسمة (Split)","إضاءة الحافة (Rim)"], answer:1, eEn:'Butterfly lighting directs light straight onto the face, forming symmetrical shadows under the nose, cheeks, and chin.', eAr:'إضاءة الفراشة (Butterfly Lighting) بتناسب معظم الوجوه وبتعمل ظل على شكل فراشة تحت الأنف.' },
-      { id:'M60', unit:'Lighting', qEn:'What is the signature visual hallmark of Rembrandt Lighting?', qAr:'إيه العلامة المميزة لإضاءة رامبرانت (Rembrandt Lighting) في تصوير البورتريه؟', oEn:["Half the face is completely dark with no triangle","A triangle of light formed on the shadowed cheek","A bright outline behind the hair only","Zero shadows anywhere on the face"], oAr:["نص الوش ضلمة بالكامل من غير أي مثلث","مثلث من الضوء بيتشكل على الخد اللي في الظل","إضاءة ساطعة ورا الشعر بس","مفيش أي ظلال على الوش"], answer:1, eEn:'Rembrandt lighting connects the nose shadow with the cheek shadow to form a distinct triangle of light on the shadowed cheek.', eAr:'في إضاءة رامبرانت (Rembrandt)، ظل الأنف بيتصل بظل الخد فبيظهر مثلث ضوء واضح على الخد.' }
+      {"id": "M01", "unit": "History", "qEn": "What does the Greek-origin word \"Photography\" literally mean?", "qAr": "كلمة \"فوتوغرافيا (Photography)\" ذات الأصل الإغريقي معناها إيه حرفياً؟", "oEn": ["Drawing with shadows", "Writing with light", "Printing with silver", "Recording in motion"], "oAr": ["الرسم بالظلال", "الكتابة بالضوء", "الطباعة بالفضة", "التسجيل بالحركة"], "answer": 1, "eEn": "\"Photo\" means light and \"Graph\" means writing, so photography means writing with light.", "eAr": "كلمة \"فوتو\" معناها ضوء و\"جراف\" معناها كتابة، يعني الفوتوغرافيا هي الكتابة بالضوء."},
+      {"id": "M02", "unit": "History", "qEn": "Who first suggested the term \"Photography\" in February 1839?", "qAr": "مين أول واحد اقترح اسم \"فوتوغرافيا (Photography)\" في فبراير 1839؟", "oEn": ["Louis Daguerre", "William Henry Fox Talbot", "John Herschel", "George Eastman"], "oAr": ["لويس داجير (Louis Daguerre)", "وليام هنري فوكس تالبوت (William Henry Fox Talbot)", "جون هيرشل (John Herschel)", "جورج إيستمان (George Eastman)"], "answer": 2, "eEn": "John Herschel first proposed the name \"Photography\" in February 1839.", "eAr": "جون هيرشل (John Herschel) هو أول واحد اقترح تسمية الفوتوغرافيا في فبراير 1839."},
+      {"id": "M03", "unit": "History", "qEn": "Which device is considered the first camera (\"first dark camera\") in history?", "qAr": "إيه الجهاز اللي بيعتبر أول كاميرا (\"أول كاميرا مظلمة\") في التاريخ؟", "oEn": ["Daguerotype box", "Camera Obscura", "Calotype chamber", "Autochrome plate"], "oAr": ["صندوق الداجيروتايب (Daguerotype)", "الكاميرا أوبسكيورا (Camera Obscura)", "حجرة الكالوتايب (Calotype)", "لوح الأوتوكروم (Autochrome)"], "answer": 1, "eEn": "Camera Obscura is a dark box with a small pinhole that projects an inverted image and is the first dark camera.", "eAr": "الكاميرا أوبسكيورا (Camera Obscura) هي أول كاميرا مظلمة وبتعتمد على صندوق مظلم فيه ثقب صغير بيعرض صورة مقلوبة."},
+      {"id": "M04", "unit": "History", "qEn": "How did Ibn al-Haytham explain human vision in his Book of Optics?", "qAr": "ابن الهيثم فسر عملية الرؤية إزاي في كتابه \"المناظر\"؟", "oEn": ["The eye emits light rays onto objects", "Light reflects off objects into the eye", "Shadows pass through the pupil directly", "Light bends behind the retina first"], "oAr": ["العين بتطلع أشعة على الأجسام", "الضوء بينعكس من الأجسام جوه العين", "الظلال بتعدي من الحدقة مباشرة", "الضوء بينكسر ورا الشبكية الأول"], "answer": 1, "eEn": "Ibn al-Haytham proved that vision occurs when light reflects off objects and enters the eye.", "eAr": "ابن الهيثم أثبت إن الرؤية بتحصل لما الضوء ينعكس من الأجسام ويدخل العين."},
+      {"id": "M05", "unit": "History", "qEn": "Inside a Camera Obscura, what happens when the pinhole is made smaller?", "qAr": "جوه الكاميرا أوبسكيورا (Camera Obscura)، إيه اللي بيحصل لما الثقب يكون أصغر؟", "oEn": ["The image flips right-side up", "The image becomes sharper", "The image doubles in size", "The image loses contrast"], "oAr": ["الصورة بتتعدل وتبقى واقفة", "الصورة دقتها بتزيد وتبقى أوضح", "الصورة حجمها بيتضاعف", "الصورة بتفقد التباين"], "answer": 1, "eEn": "Ibn al-Haytham noted that the image is inverted and gets sharper as the pinhole becomes smaller.", "eAr": "ابن الهيثم وضح إن الصورة بتنعكس مقلوبة، وإن دقتها بتزيد كل ما الثقب يكون أصغر."},
+      {"id": "M06", "unit": "History", "qEn": "In 1725, what did Johann Heinrich Schulze prove about nitric acid, silver, and chalk?", "qAr": "في سنة 1725، يوهان هاينرش شولز (Johann Heinrich Schulze) أثبت إيه عن حمض النيتريك والفضة والطباشير؟", "oEn": ["Heat caused the mixture to darken", "Sunlight caused the mixture to darken", "Air pressure turned the glass blue", "Mercury vapor fixed the chalk layer"], "oAr": ["الحرارة هي اللي غمّقت الخليط", "ضوء الشمس هو اللي غمّق الخليط", "ضغط الهوا خلّى الزجاج أزرق", "بخار الزئبق ثبّت طبقة الطباشير"], "answer": 1, "eEn": "Schulze proved experimentally that sunlight, not heat, darkened the silver mixture.", "eAr": "شولز (Schulze) أثبت بالتجربة إن غمقان لون الخليط كان بسبب ضوء الشمس مش الحرارة."},
+      {"id": "M07", "unit": "History", "qEn": "Who captured the world's first permanent photograph in 1827 using Camera Obscura?", "qAr": "مين اللي التقط أول صورة فوتوغرافية ثابتة في العالم سنة 1827 باستخدام الكاميرا أوبسكيورا (Camera Obscura)؟", "oEn": ["Joseph Nicéphore Niépce", "Thomas Wedgwood", "Louis Daguerre", "Humphry Davy"], "oAr": ["جوزيف نيسفور نيبسي (Joseph Nicéphore Niépce)", "توماس ويدجوود (Thomas Wedgwood)", "لويس داجير (Louis Daguerre)", "همفري دافي (Humphry Davy)"], "answer": 0, "eEn": "Niépce captured the first permanent window photograph in 1827 after hours of exposure.", "eAr": "جوزيف نيسفور نيبسي (Joseph Nicéphore Niépce) سجل أول صورة ثابتة في العالم من شباك أوضته سنة 1827."},
+      {"id": "M08", "unit": "History", "qEn": "In what year did the Daguerotype process hit the market?", "qAr": "في سنة كام عملية الداجيروتايب (Daguerotype) نزلت الأسواق؟", "oEn": ["1827", "1835", "1837", "1839"], "oAr": ["1827", "1835", "1837", "1839"], "answer": 2, "eEn": "Louis Daguerre's process reached commercial availability in 1837 as the Daguerotype.", "eAr": "عملية لويس داجير (Louis Daguerre) وصلت للأسواق سنة 1837 واتسمت داجيروتايب (Daguerotype)."},
+      {"id": "M09", "unit": "History", "qEn": "Which chemical vapor did Louis Daguerre accidentally discover develops underexposed silver iodide plates?", "qAr": "إيه البخار الكيميائي اللي لويس داجير (Louis Daguerre) اكتشف بالصدفة إنه بيظهر شرائح يوديد الفضة ناقصة التعريض؟", "oEn": ["Iodine vapor", "Mercury vapor", "Nitric vapor", "Ammonia vapor"], "oAr": ["بخار اليود", "بخار الزئبق", "بخار النيتريك", "بخار الأمونيا"], "answer": 1, "eEn": "A broken thermometer spilled mercury inside Daguerre's cabinet, revealing that mercury vapor developed the plate.", "eAr": "ترمومتر مكسور في دولاب داجير (Daguerre) خلاه يكتشف إن بخار الزئبق هو اللي أظهر الصورة."},
+      {"id": "M10", "unit": "History", "qEn": "What milestone did William Henry Fox Talbot achieve in 1835?", "qAr": "إيه الإنجاز اللي حققه وليام هنري فوكس تالبوت (William Henry Fox Talbot) سنة 1835؟", "oEn": ["First roll-film cartridge", "First positive/negative print", "First commercial color plate", "First digital CCD capture"], "oAr": ["أول بكرة فيلم ملفوف", "أول طبعة إيجابية من سلبية", "أول لوح ألوان تجاري", "أول صورة بحساس CCD"], "answer": 1, "eEn": "Talbot successfully produced the first positive/negative image of a lattice window by contact printing.", "eAr": "تالبوت (Talbot) نجح يعمل أول صورة إيجابية من نيجاتيف لشباك باستخدام طريقة الطبع بالتلامس."},
+      {"id": "M11", "unit": "History", "qEn": "Which early photographic milestone was launched by the Lumière brothers in 1907?", "qAr": "إيه الإنجاز الفوتوغرافي اللي أطلقه الأخوان لومير (Lumière) سنة 1907؟", "oEn": ["Kodachrome", "Autochrome", "Nikon F", "Kodak Brownie"], "oAr": ["كوداكروم (Kodachrome)", "أوتوكروم (Autochrome)", "نيكون F (Nikon F)", "كوداك براوني (Kodak Brownie)"], "answer": 1, "eEn": "Autochrome was the first commercial color film, using glass plates with colored starch grains.", "eAr": "فيلم أوتوكروم (Autochrome) كان أول فيلم ملون تجاري بحبيبات نشا ملونة."},
+      {"id": "M12", "unit": "History", "qEn": "Which engineer built the first digital camera at Eastman Kodak in 1975?", "qAr": "مين المهندس اللي بنى أول كاميرا رقمية في كوداك (Kodak) سنة 1975؟", "oEn": ["Willard Boyle", "George Smith", "Steven Sasson", "Thomas Sutton"], "oAr": ["ويلارد بويل (Willard Boyle)", "جورج سميث (George Smith)", "ستيفن ساسون (Steven Sasson)", "توماس ساتون (Thomas Sutton)"], "answer": 2, "eEn": "Engineer Steven Sasson built the first filmless digital camera at Kodak in 1975 (about 0.01 MP).", "eAr": "المهندس ستيفن ساسون (Steven Sasson) بنى أول كاميرا ديجيتال سنة 1975 بدقة 0.01 ميجابكسل."},
+      {"id": "M13", "unit": "History", "qEn": "Which image sensor was invented by Willard Boyle and George Smith at Bell Labs in 1969?", "qAr": "إيه نوع السينسور اللي اخترعه ويلارد بويل (Willard Boyle) وجورج سميث (George Smith) سنة 1969؟", "oEn": ["CMOS", "CCD", "Bayer array", "Roll emulsion"], "oAr": ["سيموس (CMOS)", "سي سي دي (CCD)", "مصفوفة باير (Bayer)", "الفيلم الملفوف"], "answer": 1, "eEn": "Boyle and Smith invented the Charge-Coupled Device (CCD) sensor used in early digital cameras.", "eAr": "الاتنين اخترعوا حساس الـ CCD اللي اعتمدت عليه أوائل الكاميرات الرقمية."},
+      {"id": "M14", "unit": "Composition", "qEn": "Which element belongs to the \"Design side\" of an image rather than the \"Technological side\"?", "qAr": "أنهي عنصر من دول تبع \"جانب التصميم\" في الصورة مش \"الجانب التكنولوجي\"؟", "oEn": ["White balance", "Gamma curve", "Shot balance", "Sensor type"], "oAr": ["توازن اللون الأبيض", "منحنى الجاما (Gamma)", "توازن العناصر بالكادر", "نوع السينسور"], "answer": 2, "eEn": "The design side covers visual layout such as angles, shot sizes, spaces, shadows, and balance.", "eAr": "جانب التصميم بيشمل الزوايا وأحجام اللقطات والمساحات والظلال وتوازن الأجسام."},
+      {"id": "M15", "unit": "Composition", "qEn": "What is the approximate mathematical ratio of the Golden Section?", "qAr": "النسبة الرياضية التقريبية للقطاع الذهبي (Golden Section) كام؟", "oEn": ["1 : 1.333", "1 : 1.618", "1 : 1.777", "1 : 2.350"], "oAr": ["1 : 1.333", "1 : 1.618", "1 : 1.777", "1 : 2.350"], "answer": 1, "eEn": "The Golden Section ratio is approximately 1 : 1.618, found throughout nature and classic architecture.", "eAr": "نسبة القطاع الذهبي تقريباً 1 : 1.618، وموجودة في الطبيعة والعمارة."},
+      {"id": "M16", "unit": "Composition", "qEn": "What visual effect does Symmetry create in a composition?", "qAr": "السيمترية (Symmetry) بتعمل إيه بصرياً في التكوين؟", "oEn": ["Vertical imbalance", "Visual tension", "Rhythm and calm", "Directional motion"], "oAr": ["اختلال توازن رأسي", "توتر بصري", "إيقاع وراحة للذهن", "حركة اتجاهية"], "answer": 2, "eEn": "Symmetry balances matching halves of the frame, creating harmony, rhythm, and mental comfort.", "eAr": "السيمترية بتخلي نصفي الكادر متماثلين فبتدي جمال وإيقاع وراحة للعين والذهن."},
+      {"id": "M17", "unit": "Composition", "qEn": "In frame borders, what is \"Headroom\"?", "qAr": "في قواعد حدود الكادر، إيه المقصود بـ \"المساحة فوق الرأس (Headroom)\"؟", "oEn": ["Space above the actor's head", "Space in front of the actor's nose", "Space behind the actor's back", "Space below the actor's chin"], "oAr": ["المسافة فوق رأس الممثل", "المسافة قدام أنف الممثل", "المسافة ورا ظهر الممثل", "المسافة تحت دقن الممثل"], "answer": 0, "eEn": "Too much or too little headroom creates a feeling of vertical imbalance in the frame.", "eAr": "المساحة فوق الرأس هي الفراغ بين رأس الممثل وحافة الكادر العلوية، ولو اختلت بتعمل عدم توازن رأسي."},
+      {"id": "M18", "unit": "Composition", "qEn": "What is the primary compositional purpose of leaving \"Nose Room\" (Look Room)?", "qAr": "إيه الهدف الأساسي من سيب \"المساحة أمام الأنف (Nose Room)\" في الكادر؟", "oEn": ["To center the head evenly", "To balance vertical height", "To give space for the gaze", "To hide background clutter"], "oAr": ["توسيط الرأس في الكادر", "ظبط التوازن الرأسي", "إعطاء مساحة لاتجاه النظر", "إخفاء زحمة الخلفية"], "answer": 2, "eEn": "Leaving room in front of the subject's nose prevents the gaze from feeling cramped against the frame edge.", "eAr": "المساحة قدام الأنف بتدي نفس بصري لاتجاه نظر الشخصية عشان متبانش مخنوقة في حرف الكادر."},
+      {"id": "M19", "unit": "Composition", "qEn": "Why should framing avoid cutting a subject directly at their joints?", "qAr": "ليه المفروض نتجنب القطع عند مفاصل الممثل في حدود الكادر؟", "oEn": ["It ruins visual symmetry", "It makes the shot feel incomplete", "It breaks the Golden Section", "It flattens background depth"], "oAr": ["بيبوّظ السيمترية البصرية", "بيخلق إحساس إن اللقطة ناقصة", "بيكسر القطاع الذهبي", "بيسطح عمق الخلفية"], "answer": 1, "eEn": "Cutting on joints or letting subjects touch frame edges creates an incomplete, awkward look.", "eAr": "القطع عند المفاصل أو التلامس مع حواف الكادر بيخلي المشاهد يحس إن فيه حاجة ناقصة في الصورة."},
+      {"id": "M20", "unit": "Composition", "qEn": "When may standard rules of composition be intentionally broken?", "qAr": "إمتى مسموح نكسر قواعد التكوين الأساسية بقصد؟", "oEn": ["For faster camera framing", "For natural-light exteriors", "For artistic or directorial vision", "For symmetrical group shots"], "oAr": ["لتسريع ظبط الكادر", "في التصوير الخارجي الطبيعي", "لخدمة رؤية المصور أو المخرج الفنية", "في اللقطات الجماعية المتماثلة"], "answer": 2, "eEn": "Rules of composition are broken when doing so serves the artistic vision of the photographer or director.", "eAr": "قواعد التكوين بتتكسر بس لما ده يخدم الرؤية الفنية للمصور أو المخرج."},
+      {"id": "M21", "unit": "Shots & Angles", "qEn": "Which shot size introduces the overall location at the start of a film?", "qAr": "إيه حجم اللقطة اللي بيوضح المكان العام للأحداث في بداية الفيلم؟", "oEn": ["Long Shot", "Medium Long Shot", "Establishing Shot", "Medium Shot"], "oAr": ["اللقطة الواسعة (Long Shot)", "اللقطة المتوسطة الواسعة (MLS)", "اللقطة التأسيسية (Establishing Shot)", "اللقطة المتوسطة (Medium Shot)"], "answer": 2, "eEn": "The Establishing Shot (Extreme Long Shot) sets the scene by showing the full environment or neighborhood.", "eAr": "اللقطة التأسيسية (Establishing Shot) لقطة واسعة جداً بتوضح المكان اللي بتدور فيه الأحداث."},
+      {"id": "M22", "unit": "Shots & Angles", "qEn": "How much of the body appears in a standard Long Shot (LS)?", "qAr": "قد إيه من جسم الشخصية بيظهر في اللقطة الواسعة (Long Shot)؟", "oEn": ["Head to waist", "Head to knees", "Head to toe", "Shoulders to head"], "oAr": ["من الرأس للوسط", "من الرأس للركب", "من الرأس للقدمين", "من الكتف للرأس"], "answer": 2, "eEn": "A Long Shot frames the entire body from head to toe along with part of the surrounding location.", "eAr": "اللقطة الواسعة (Long Shot) بيظهر فيها الجسم كامل من قمة الرأس لحد القدمين."},
+      {"id": "M23", "unit": "Shots & Angles", "qEn": "Which shot size frames two-thirds of the body down to the knees?", "qAr": "إيه حجم اللقطة اللي بيظهر تلتين الجسم لحد منطقة الركبتين؟", "oEn": ["Medium Shot", "American Shot", "Long Shot", "Close-up Shot"], "oAr": ["اللقطة المتوسطة (Medium Shot)", "اللقطة الأمريكية (American Shot)", "اللقطة الواسعة (Long Shot)", "اللقطة القريبة (Close-up)"], "answer": 1, "eEn": "The American Shot captures two-thirds of the body, cutting just around the knees.", "eAr": "اللقطة الأمريكية (American Shot) بيظهر فيها تلتين الجسم فقط يعني لحد الركبتين."},
+      {"id": "M24", "unit": "Shots & Angles", "qEn": "Which shot size cuts off cleanly around the subject's waist?", "qAr": "إيه حجم اللقطة اللي بيظهر الجسم لحد منطقة الخصر (الوسط) بس؟", "oEn": ["American Shot", "Medium Shot", "Medium Close-up", "Close-up Shot"], "oAr": ["اللقطة الأمريكية (American Shot)", "اللقطة المتوسطة (Medium Shot)", "اللقطة المتوسطة القريبة (MCU)", "اللقطة القريبة (Close-up)"], "answer": 1, "eEn": "A Medium Shot shows the subject from the head down to the waist.", "eAr": "اللقطة المتوسطة (Medium Shot) بيظهر فيها الجسم حتى منطقة الخصر فقط."},
+      {"id": "M25", "unit": "Shots & Angles", "qEn": "Which shot isolates a tiny detail such as the pupil of an eye or one word in a headline?", "qAr": "إيه اللقطة اللي بتركز على جزء دقيق جداً زي حدقة عين أو كلمة في عنوان؟", "oEn": ["Close-up", "Big Close Shot", "Very Big Close Shot", "Medium Close-up"], "oAr": ["Close-up", "Big Close Shot", "Very Big Close Shot", "Medium Close-up"], "answer": 2, "eEn": "A Very Big Close Shot (Extreme Close-up) isolates minute details like a pupil or pen tip.", "eAr": "اللقطة القريبة جداً جداً (Very Big Close Shot) بتظهر أدق التفاصيل زي حدقة العين."},
+      {"id": "M26", "unit": "Shots & Angles", "qEn": "What visual impression does a High Angle shot create about the subject?", "qAr": "الزاوية المرتفعة (High Angle) بتدي إيحاء بإيه عن الشخص المصور؟", "oEn": ["Dominance and authority", "Smallness and compression", "Neutral realism", "Heroic grandeur"], "oAr": ["الهيمنة والسلطة", "الضآلة والانضغاط", "الواقعية المحايدة", "العظمة البطولية"], "answer": 1, "eEn": "Shooting downward compresses the subject visually and suggests weakness or defeat.", "eAr": "الزاوية المرتفعة بتضغط الشكل وتدي إحساس بالانسحاق والضآلة والتدني."},
+      {"id": "M27", "unit": "Shots & Angles", "qEn": "What visual impression does a Low Angle shot convey?", "qAr": "الزاوية المنخفضة (Low Angle) بتدي إيحاء بإيه؟", "oEn": ["Authority and dominance", "Vulnerability and defeat", "Neutral objectivity", "Physical compression"], "oAr": ["السلطة والجبروت", "الضعف والانكسار", "الموضوعية المحايدة", "الانضغاط الجسدي"], "answer": 0, "eEn": "Looking upward from below enlarges the subject, conveying power, authority, and scale.", "eAr": "الزاوية المنخفضة بتخلي الشخص يبان ضخم وبتدي إيحاء بالسلطة والجبروت."},
+      {"id": "M28", "unit": "Shots & Angles", "qEn": "How does the Eye-level angle portray a subject?", "qAr": "زاوية مستوى العين (Eye-level) بتقدم الشخصية إزاي؟", "oEn": ["Compressed and subdued", "Enlarged and dominant", "Objective and unbiased", "Tilted and disoriented"], "oAr": ["مضغوطة ومنكسرة", "ضخمة ومسيطرة", "موضوعية ومحايدة", "مائلة ومتوترة"], "answer": 2, "eEn": "Eye-level angle presents facts neutrally on a horizontal plane with no power bias.", "eAr": "زاوية مستوى العين (Eye-level) موضوعية ومبتنحازش لأي طرف قوة أو ضعف."},
+      {"id": "M29", "unit": "Cameras", "qEn": "What is the core job of the camera's image sensor?", "qAr": "إيه الوظيفة الأساسية للسينسور (Image Sensor) جوه الكاميرا؟", "oEn": ["Convert light into electrical signals", "Reduce noise in saved JPEG files", "Direct light rays onto the mirror", "Adjust focal length electronically"], "oAr": ["تحويل الضوء لإشارات كهربائية", "تقليل التشويش في ملفات JPEG", "توجيه الأشعة على المراية", "تعديل البعد البؤري إلكترونياً"], "answer": 0, "eEn": "The sensor is a silicon chip that converts the optical image into electrical signals.", "eAr": "السينسور شريحة سيليكون بتحول الصورة البصرية لإشارات كهربائية."},
+      {"id": "M30", "unit": "Cameras", "qEn": "Which two image sensor technologies are most common in digital cameras?", "qAr": "إيه أكتر تقنيتين سينسور انتشاراً في الكاميرات الرقمية؟", "oEn": ["OVF and EVF", "CCD and CMOS", "RAW and JPEG", "ENG and EFP"], "oAr": ["OVF و EVF", "CCD و CMOS", "RAW و JPEG", "ENG و EFP"], "answer": 1, "eEn": "CCD and CMOS are the two most widely used digital sensor types.", "eAr": "أكتر نوعين مستشعرات شيوعاً هما CCD و CMOS."},
+      {"id": "M31", "unit": "Cameras", "qEn": "Which internal assembly removes parallax error in SLR and DSLR cameras?", "qAr": "إيه الأجزاء الداخلية اللي بتمنع خطأ المنظور (Parallax) في كاميرات SLR و DSLR؟", "oEn": ["Electronic viewfinder screen", "Mirror and pentaprism", "Dual parallel lenses", "Focal-plane curtain"], "oAr": ["شاشة المنظر الإلكترونية", "المرآة والمنشور الخماسي", "عدستين متوازيتين", "ستارة الغالق"], "answer": 1, "eEn": "Light bounces off the angled mirror through the pentaprism so you see exactly what the lens sees.", "eAr": "المرآة والمنشور الخماسي (Pentaprism) بيعكسوا الصورة من خلال العدسة نفسها فبيختفي خطأ المنظور."},
+      {"id": "M32", "unit": "Cameras", "qEn": "Which trade-off distinguishes Mirrorless cameras from DSLRs?", "qAr": "إيه الفرق الأساسي اللي بيميز كاميرات Mirrorless عن الـ DSLR؟", "oEn": ["Longer battery life", "Optical viewfinder", "Lighter body and faster burst", "Heavier mirror assembly"], "oAr": ["عمر بطارية أطول", "معين منظر بصري", "وزن أخف وتصوير متتابع أسرع", "آلية مرآة أتقل"], "answer": 2, "eEn": "Without a mechanical mirror, Mirrorless cameras are lighter, smaller, and faster in burst mode.", "eAr": "بدون مرآة ميكانيكية، كاميرات Mirrorless بتكون أخف وزناً وأسرع في التصوير المتتابع."},
+      {"id": "M33", "unit": "Cameras", "qEn": "What component handles noise reduction, color adjustment, and burst speed inside the camera?", "qAr": "إيه الجزء المسؤول عن تقليل النويز وظبط الألوان وسرعة التصوير المتتابع؟", "oEn": ["Image sensor", "Image processor", "Memory card", "Optical viewfinder"], "oAr": ["السينسور", "المعالج (Image Processor)", "كارت الذاكرة", "معين المنظر البصري"], "answer": 1, "eEn": "The image processor converts raw sensor signals into final images while handling noise and color.", "eAr": "المعالج هو اللي بيعالج البيانات اللي جاية من السينسور ويقلل النويز ويظبط الألوان."},
+      {"id": "M34", "unit": "Cameras", "qEn": "What do ENG and EFP stand for in broadcast television cameras?", "qAr": "إيه معنى اختصار ENG و EFP في كاميرات التليفزيون؟", "oEn": ["Electronic News Gathering / Field Production", "Exposure Noise Gain / Focus Point", "Enhanced Night Grid / Frame Preview", "External Network Guide / Flash Port"], "oAr": ["جمع الأخبار إلكترونياً / الإنتاج الميداني", "تحكم الضوضاء / نقطة الفوكس", "تصوير ليلي / معاينة الكادر", "دليل الشبكة / منفذ الفلاش"], "answer": 0, "eEn": "Broadcast cameras are classified as Electronic News Gathering (ENG) and Electronic Field Production (EFP).", "eAr": "كاميرات التليفزيون الإخبارية والميدانية بتعرف باسم ENG و EFP."},
+      {"id": "M35", "unit": "Exposure", "qEn": "What happens to shadows in an underexposed image?", "qAr": "إيه اللي بيحصل للظلال في الصورة ناقصة التعريض (Underexposure)؟", "oEn": ["Highlights wash out white", "Shadows lose tonal detail", "Color temperature turns warm", "Depth of field deepens"], "oAr": ["الإضاءة العالية بتبيض", "الظلال بتفقد تفاصيلها", "حرارة اللون بتدفى", "عمق الميدان بيزيد"], "answer": 1, "eEn": "Underexposure clips shadow areas, losing tonal details in dark regions.", "eAr": "التعريض الناقص بيفقد تفاصيل الدرجات الظلية في المناطق الغامقة."},
+      {"id": "M36", "unit": "Exposure", "qEn": "What is the standard ISO range covered in this course?", "qAr": "إيه نطاق الـ ISO المعتمد في المنهج بتاعنا؟", "oEn": ["25 to 3200", "50 to 6400+", "100 to 1600", "200 to 12800"], "oAr": ["من 25 لـ 3200", "من 50 لـ 6400+", "من 100 لـ 1600", "من 200 لـ 12800"], "answer": 1, "eEn": "Our course lists the ISO sensitivity range as 50 to 6400+.", "eAr": "نطاق الحساسية (ISO) في المنهج من 50 لـ 6400+."},
+      {"id": "M37", "unit": "Exposure", "qEn": "Which shutter speed is best suited to freeze a fast-running athlete?", "qAr": "إيه سرعة الغالق المناسبة لتثبيت حركة لاعب بيجري بسرعة؟", "oEn": ["1/15 sec", "1/30 sec", "1/60 sec", "1/1000 sec"], "oAr": ["1/15 ثانية", "1/30 ثانية", "1/60 ثانية", "1/1000 ثانية"], "answer": 3, "eEn": "High shutter speeds like 1/1000 sec freeze fast motion cleanly without blur.", "eAr": "سرعة الغالق العالية زي 1/1000 ثانية بتثبت الحركة السريعة بوضوح."},
+      {"id": "M38", "unit": "Exposure", "qEn": "Compared to f/16, what does setting the aperture to f/1.4 do?", "qAr": "مقارنة بـ f/16، لما نضبط فتحة العدسة على f/1.4 ده بيعمل إيه؟", "oEn": ["Narrows opening, less light", "Widens opening, more light", "Narrows opening, more light", "Widens opening, less light"], "oAr": ["بتضيق الفتحة وتدخل ضوء أقل", "بتوسع الفتحة وتدخل ضوء أكتر", "بتضيق الفتحة وتدخل ضوء أكتر", "بتوسع الفتحة وتدخل ضوء أقل"], "answer": 1, "eEn": "A smaller f-number means a wider diaphragm opening that lets more light reach the sensor.", "eAr": "كل ما الرقم البؤري يصغر الفتحة بتوسع وتمرر ضوء أكتر."},
+      {"id": "M39", "unit": "Exposure", "qEn": "Which formula correctly calculates the f-number (N)?", "qAr": "إيه المعادلة الصحيحة لحساب الرقم البؤري (N)؟", "oEn": ["N = D / f", "N = f / D", "N = f \times D", "N = f − D"], "oAr": ["N = D / f", "N = f / D", "N = f \times D", "N = f − D"], "answer": 1, "eEn": "The f-number is the ratio of focal length (f) divided by aperture diameter (D).", "eAr": "الرقم البؤري ناتج قسمة البعد البؤري (f) على قطر فتحة العدسة (D)."},
+      {"id": "M40", "unit": "Exposure", "qEn": "Which metering mode evaluates light from only a very small targeted area of the scene?", "qAr": "إيه وضع قياس الضوء اللي بيقيس الإضاءة من نقطة صغيرة ومحددة جداً بس؟", "oEn": ["Average metering", "Evaluative / Matrix", "Center-weighted", "Spot metering"], "oAr": ["Average metering", "Evaluative / Matrix", "Center-weighted", "Spot metering"], "answer": 3, "eEn": "Spot metering isolates a tiny area for precise exposure readings in tricky lighting.", "eAr": "وضع Spot Metering بيقيس الإضاءة من منطقة صغيرة جداً ومحددة."},
+      {"id": "M41", "unit": "Lenses", "qEn": "Which coating material is typically applied to lens glass to reduce reflections and flare?", "qAr": "إيه المادة اللي بتتطلي بيها العدسة عشان تقلل الانعكاسات والأشعة الشاردة؟", "oEn": ["Silver chloride", "Magnesium fluoride", "Calcium carbonate", "Potassium iodide"], "oAr": ["كلوريد الفضة", "فلوريد الماغنسيوم", "كربونات الكالسيوم", "يوديد البوتاسيوم"], "answer": 1, "eEn": "Magnesium fluoride coating minimizes surface reflections, often giving lenses a blue, amber, or magenta sheen.", "eAr": "العدسة بتتغطى بطبقة فلوريد الماغنسيوم عشان تقلل الانعكاسات."},
+      {"id": "M42", "unit": "Lenses", "qEn": "What sensor size is used for the Law of Diagonal in this course?", "qAr": "مقاس السينسور المستخدم في قانون الوتر (Law of Diagonal) في المنهج كام؟", "oEn": ["16×24 mm", "24×36 mm", "32×48 mm", "18×24 mm"], "oAr": ["16×24 مم", "24×36 مم", "32×48 مم", "18×24 مم"], "answer": 1, "eEn": "The Law of Diagonal uses 35mm full-frame dimensions of 24×36 mm.", "eAr": "قانون الوتر بيتحسب على أبعاد 24×36 mm."},
+      {"id": "M43", "unit": "Lenses", "qEn": "According to the Law of Diagonal (24×36 mm), which focal length is the Normal Lens?", "qAr": "حسب قانون الوتر لإطار 24×36 mm، أي بعد بؤري بيمثل العدسة القياسية (Normal Lens)؟", "oEn": ["35mm", "40mm", "43mm", "50mm"], "oAr": ["35mm", "40mm", "43mm", "50mm"], "answer": 2, "eEn": "Because √(36² + 24²) ≈ 43 mm, 43mm is the exact Normal Lens focal length whenever listed.", "eAr": "طول الوتر بيساوي √(36² + 24²) ≈ 43 mm، فـ 43mm هي الإجابة الأدق دايماً لو موجودة."},
+      {"id": "M44", "unit": "Lenses", "qEn": "Which range defines a static Wide-Angle lens in this course?", "qAr": "إيه نطاق العدسة الواسعة (Wide-Angle) الثابتة في المنهج؟", "oEn": ["8mm–16mm (mainly 8mm)", "16mm–35mm (mainly 16mm)", "35mm–50mm (mainly 35mm)", "50mm–200mm (mainly 50mm)"], "oAr": ["8mm–16mm (أساسي 8mm)", "16mm–35mm (أساسي 16mm)", "35mm–50mm (أساسي 35mm)", "50mm–200mm (أساسي 50mm)"], "answer": 1, "eEn": "Wide-angle lenses are static lenses covering 16mm–35mm, mainly 16mm.", "eAr": "عدسات الوايد أنجل ثابتة ونطاقها 16mm–35mm وبالأساس 16mm."},
+      {"id": "M45", "unit": "Lenses", "qEn": "Which lens type is static, spans 50mm–200mm (mainly 50mm), and compresses distance?", "qAr": "إيه نوع العدسة الثابتة اللي نطاقها 50mm–200mm (أساسي 50mm) وبتضغط المسافة؟", "oEn": ["Wide-Angle lens", "Telephoto lens", "Fisheye lens", "Prime lens"], "oAr": ["Wide-Angle", "Telephoto", "Fisheye", "Prime"], "answer": 1, "eEn": "Telephoto lenses are static lenses ranging from 50mm–200mm (mainly 50mm) in this course.", "eAr": "عدسة التيليفوتو (Telephoto) ثابتة ونطاقها 50mm–200mm وبالأساس 50mm."},
+      {"id": "M46", "unit": "Lenses", "qEn": "Why do most Prime lenses need a Focus Puller on set?", "qAr": "ليه معظم عدسات البرايم (Prime) بتحتاج Focus Puller في التصوير؟", "oEn": ["No zoom ring", "No autofocus", "No optical coating", "No aperture ring"], "oAr": ["مفيهاش زوم", "مبتدعمش أوتوفوكس", "مفيهاش طلاء حماية", "مفيهاش حلقة فتحة"], "answer": 1, "eEn": "Prime lenses (16mm–100mm, mainly 35mm) do not support autofocus, requiring manual focus pulling.", "eAr": "عدسات البرايم مبتدعمش الـ Autofocus فعشان كده بنحتاج Focus Puller."},
+      {"id": "M47", "unit": "Lenses", "qEn": "Which focal lengths are all covered inside the 18–55mm \"all-in-one\" Zoom lens?", "qAr": "عدسة الزوم 18–55mm بتجمع أنهي تلات أطوال بؤرية جوه عدسة واحدة؟", "oEn": ["16mm, 24mm, 35mm", "18mm, 35mm, 50mm", "24mm, 50mm, 85mm", "18mm, 50mm, 100mm"], "oAr": ["16mm, 24mm, 35mm", "18mm, 35mm, 50mm", "24mm, 50mm, 85mm", "18mm, 50mm, 100mm"], "answer": 1, "eEn": "The 18–55mm zoom covers 18mm wide, 35mm prime, and 50mm telephoto.", "eAr": "عدسة الزوم 18–55mm بتغطي 18mm وايد، و35mm برايم، و50mm تيليفوتو."},
+      {"id": "M48", "unit": "Lenses", "qEn": "What defines a Macro lens magnification ratio of 3:1?", "qAr": "نسبة 3:1 في عدسة الماكرو (Macro) معناها إيه؟", "oEn": ["1/3 of sensor size", "1× sensor size", "3× sensor size", "30× sensor size"], "oAr": ["تلت حجم السينسور", "نفس حجم السينسور", "3 أضعاف حجم السينسور", "30 ضعف حجم السينسور"], "answer": 2, "eEn": "While 1:1 displays objects life-size on the sensor, 3:1 magnifies them to 3× sensor size.", "eAr": "نسبة 3:1 بتكبر الجسم 3 أضعاف حجم السينسور."},
+      {"id": "M49", "unit": "Lenses", "qEn": "Which lens type offers up to a 180° angle of view and deliberately curves straight lines?", "qAr": "إيه العدسة اللي زاوية رؤيتها بتوصل لـ 180 درجة وبتخلي الخطوط المستقيمة منحنية؟", "oEn": ["Wide-Angle lens", "Fisheye lens", "Mirror lens", "Macro lens"], "oAr": ["Wide-Angle", "Fisheye", "Mirror", "Macro"], "answer": 1, "eEn": "Fisheye lenses deliver ultra-wide curved distortion suitable for 360° and creative cinema shots.", "eAr": "عدسة عين السمكة (Fisheye) واسعة جداً وبتدي انحناء بصري واضح."},
+      {"id": "M50", "unit": "Lenses", "qEn": "How does a Mirror lens control incoming light exposure?", "qAr": "العدسة المراوية (Mirror Lens) بتتحكم في كمية الضوء الداخلة إزاي؟", "oEn": ["Electronic diaphragm", "Neutral density filters", "Secondary mirror tilt", "Fixed iris blades"], "oAr": ["ديافراجم إلكتروني", "فلاتر محايدة (ND)", "إمالة المراية الثانوية", "شرائح قزحية ثابتة"], "answer": 1, "eEn": "Mirror lenses lack a diaphragm and rely on neutral density filters instead.", "eAr": "العدسات المراوية مفيهاش ديافراجم وبتستخدم فلاتر محايدة."},
+      {"id": "M51", "unit": "Depth of Field", "qEn": "What is Depth of Field (DoF)?", "qAr": "إيه تعريف عمق الميدان (Depth of Field)؟", "oEn": ["Range of sharp focus in front of the lens", "Distance from lens center to the sensor", "Brightness ratio between key and fill light", "Diagonal measurement of the camera sensor"], "oAr": ["مدى الوضوح الحاد قدام العدسة", "المسافة من مركز العدسة للسينسور", "نسبة السطوع بين الإضاءة الأساسية والمالئة", "طول قطر سينسور الكاميرا"], "answer": 0, "eEn": "DoF is the distance zone in front of the lens where objects appear sharply in focus.", "eAr": "عمق الميدان هو المسافة قدام العدسة اللي الأجسام فيها بتكون واضحة وحادة في الفوكس."},
+      {"id": "M52", "unit": "Depth of Field", "qEn": "Which setting change increases (deepens) Depth of Field?", "qAr": "أي تعديل من دول بيزود عمق الميدان (Depth of Field)؟", "oEn": ["Longer focal length", "Lower f-number", "Higher f-number", "Closer subject distance"], "oAr": ["بعد بؤري أطول", "رقم بؤري أقل", "رقم بؤري أعلى", "تقريب الكاميرا من الجسم"], "answer": 2, "eEn": "Higher f-numbers (narrower apertures), shorter focal lengths, and longer subject distances increase DoF.", "eAr": "الرقم البؤري الأعلى (فتحة أضيق) بيزود عمق الميدان."},
+      {"id": "M53", "unit": "Depth of Field", "qEn": "How does moving the camera farther away from the subject affect Depth of Field?", "qAr": "لو بعّدنا الكاميرا عن الجسم المصور، ده بيأثر إزاي على عمق الميدان؟", "oEn": ["Increases Depth of Field", "Decreases Depth of Field", "Inverts the focal length", "Removes lens distortion"], "oAr": ["بيزود عمق الميدان", "بيقلل عمق الميدان", "بيعكس البعد البؤري", "بيشيل تشويه العدسة"], "answer": 0, "eEn": "Greater distance between the camera and the subject yields a deeper zone of sharp focus.", "eAr": "كل ما المسافة بين الكاميرا والجسم تزيد كل ما عمق الميدان يزيد."},
+      {"id": "M54", "unit": "Depth of Field", "qEn": "Comparing a 16mm lens to a 135mm lens at the same aperture and distance, which gives deeper DoF?", "qAr": "لو قارنا عدسة 16mm بعدسة 135mm على نفس الفتحة والمسافة، أنهي واحدة بتدي عمق ميدان أكبر؟", "oEn": ["135mm lens", "16mm lens", "Both are identical", "Neither affects DoF"], "oAr": ["عدسة 135mm", "عدسة 16mm", "الاتنين زي بعض", "مفيش فرق"], "answer": 1, "eEn": "Shorter focal lengths like 16mm produce much deeper Depth of Field than long lenses like 135mm.", "eAr": "العدسات قصيرة البعد البؤري زي 16mm بتدي عمق ميدان أكبر بكتير من الطويلة."},
+      {"id": "M55", "unit": "WB", "qEn": "Which scale measures light color temperature in White Balance?", "qAr": "إيه المقياس اللي بنقيس بيه درجة حرارة اللون في توازن الأبيض (White Balance)؟", "oEn": ["Kelvin (K)", "Celsius (°C)", "f-stop (N)", "Lux (lx)"], "oAr": ["كلفن (K)", "سيلزيوس (°C)", "f-stop (N)", "لوكس (lx)"], "answer": 0, "eEn": "Color temperature is measured in Kelvin (K), spanning warm yellow to cool blue light.", "eAr": "درجة حرارة الضوء بتتقاس بمقياس الكلفن (K)."},
+      {"id": "M56", "unit": "WB", "qEn": "Which White Balance value balances yellow/warm indoor room lighting in this course?", "qAr": "أي قيمة White Balance بنستخدمها لموازنة الإضاءة الصفرا الدافية جوه الأوضة؟", "oEn": ["3200K", "4000K", "5600K", "7000K"], "oAr": ["3200K", "4000K", "5600K", "7000K"], "answer": 0, "eEn": "Yellow/warm room light is balanced specifically at 3200K.", "eAr": "الإضاءة الصفرا الدافية بنوازنها باستخدام القيمة 3200K."},
+      {"id": "M57", "unit": "WB", "qEn": "Which White Balance value balances blue daylight and HMI lighting in this course?", "qAr": "أي قيمة White Balance بنستخدمها لموازنة ضوء النهار الأزرق وإضاءة HMI؟", "oEn": ["3200K", "4200K", "5600K", "6500K"], "oAr": ["3200K", "4200K", "5600K", "6500K"], "answer": 2, "eEn": "Blue/daylight room lighting and HMI fixtures are balanced specifically at 5600K.", "eAr": "الإضاءة الزرقاء أو ضوء النهار وكشافات HMI بنوازنها على 5600K."},
+      {"id": "M58", "unit": "WB", "qEn": "How does the camera's White Balance algorithm calibrate overall scene colors?", "qAr": "خوارزميات الـ White Balance بتعاير ألوان الصورة كلها بناءً على إيه؟", "oEn": ["By locating neutral white, gray, and black tones", "By boosting warm yellow saturation first", "By averaging red and blue highlights only", "By lowering ISO sensitivity automatically"], "oAr": ["بتحديد الألوان المحايدة الأبيض والرمادي والأسود", "بزيادة تشبع اللون الأصفر الدافي الأول", "بمتوسط الإضاءات الحمرا والزرقا بس", "بتقليل الـ ISO تلقائياً"], "answer": 0, "eEn": "Digital WB identifies neutral tones (white, gray, black) and calibrates all remaining colors around them.", "eAr": "الكاميرا بتحدد الألوان المحايدة (الأبيض والرمادي والأسود) وبعدين بتعاير باقي ألوان الصورة عليها."},
+      {"id": "M59", "unit": "Lighting", "qEn": "In the standard Three-Point Lighting ratio, what are the percentages for Key, Fill, and Backlight?", "qAr": "في التوزيع القياسي للإضاءة التلاتية (Three-Point Lighting)، نسب Key و Fill و Backlight كام؟", "oEn": ["50% / 30% / 20%", "40% / 40% / 20%", "60% / 25% / 15%", "50% / 20% / 30%"], "oAr": ["50% / 30% / 20%", "40% / 40% / 20%", "60% / 25% / 15%", "50% / 20% / 30%"], "answer": 0, "eEn": "The standard diagram uses Key Light 50%, Fill Light 30%, and Backlight 20%.", "eAr": "النسب القياسية هي الأساسية 50%، المالئة 30%، والخلفية (Backlight) 20%."},
+      {"id": "M60", "unit": "Lighting", "qEn": "Which portrait lighting style creates a butterfly-shaped shadow directly under the nose?", "qAr": "إيه أسلوب إضاءة البورتريه اللي بيعمل ظل شكل فراشة تحت الأنف؟", "oEn": ["Rembrandt Lighting", "Butterfly Lighting", "Split Lighting", "Rim Lighting"], "oAr": ["إضاءة رامبرانت (Rembrandt)", "إضاءة الفراشة (Butterfly)", "الإضاءة المنقسمة (Split)", "إضاءة الحافة (Rim)"], "answer": 1, "eEn": "Butterfly lighting directs light straight onto the face, forming symmetrical shadows under the nose, cheeks, and chin.", "eAr": "إضاءة الفراشة (Butterfly Lighting) بتسقط الضوء قدام الوش مباشرة فبيطلع ظل فراشة تحت الأنف."}
     ];
 
     // Section 2 — Boss Rush Quiz: 16 High-Yield MCQs (B01–B16)
     const BOSS_QS = [
-      { id:'B01', unit:'Lenses', qEn:'If a multiple-choice question on the Normal Lens (Law of Diagonal for 24×36 mm) lists `35mm`, `40mm`, `50mm`, and `85mm` (NO `43mm`), which answer is correct?', qAr:'لو سؤال اختياري عن العدسة القياسية (Normal Lens) لإطار 24×36 mm فيه الاختيارات `35mm` و`40mm` و`50mm` و`85mm` (ومفيش `43mm`)، إيه الإجابة الصح؟', oEn:["35mm","40mm","50mm","85mm"], oAr:["35mm","40mm","50mm","85mm"], answer:2, eEn:'When 43mm is not listed, 50mm is the correct answer for the Normal Lens even if 40mm is present.', eAr:'لو مفيش 43mm في الاختيارات وفيه 50mm، فالإجابة الصح هي 50mm حتى لو 40mm موجودة.' },
-      { id:'B02', unit:'Lenses', qEn:"In this course's lens classification, how is a static 50mm lens categorized?", qAr:'حسب تصنيف العدسات في المنهج بتاعنا، عدسة 50mm الثابتة بتتصنف تبع إيه؟', oEn:["Wide-angle lens","Telephoto lens","Fisheye lens","Mirror lens"], oAr:["عدسة Wide-Angle","عدسة تيليفوتو (Telephoto)","عدسة عين السمكة (Fisheye)","عدسة مراوية (Mirror)"], answer:1, eEn:'Telephoto lenses in this course span 50mm–200mm (mainly 50mm), so 50mm counts as telephoto.', eAr:'عدسات التيليفوتو (Telephoto) في المنهج نطاقها 50mm–200mm وبالأساس 50mm، عشان كده 50mm بتعتبر تيليفوتو.' },
-      { id:'B03', unit:'Lenses', qEn:'What is the unique optical trait noted in the course source for Mirror lenses regarding wide apertures?', qAr:'إيه الميزة البصرية اللي مذكورة في المنهج للعدسات المراوية (Mirror Lens) بالنسبة لفتحات العدسة الواسعة؟', oEn:["They are limited to f/22 only","They give high center sharpness even at apertures wider than f/1","They require a focus puller","They use heavy chromatic aberration"], oAr:["محدودة على f/22 بس","بتدي جودة عالية في مركز الصورة حتى مع الفتحات الأوسع من f/1","بتحتاج Focus Puller","فيها زيغ لوني كبير"], answer:1, eEn:'The course source specifically states Mirror lenses maintain high center quality even wider than f/1 and eliminate chromatic aberration.', eAr:'المنهج بيذكر نصاً إن العدسة المراوية جودتها عالية في المركز حتى مع فتحات أوسع من f/1 وبتخلو من الزيغ اللوني.' },
-      { id:'B04', unit:'Lighting', qEn:'How much light does a Gold Reflector pass, and how does it affect the light color?', qAr:'العاكس الدهبي (Gold Reflector) بيمرر قد إيه من الضوء وبيعمل إيه في لونه؟', oEn:["50% and keeps it white","70% and turns it warm","70% and keeps it white","0% (blocks all light)"], oAr:["50% وبيخليه أبيض","70% وبيحوله دافي (Warm)","70% وبيخليه أبيض","0% (بيحجب الضوء)"], answer:1, eEn:'A gold reflector is a fill-light tool that reflects 70% of light and adds a warm tone.', eAr:'العاكس الدهبي (Gold) أداة إضاءة مالئة بتمرر 70% من الضوء وبتخلي لونه دافي.' },
-      { id:'B05', unit:'Lighting', qEn:'How much light does a Silver Reflector pass compared to a White Reflector?', qAr:'العاكس الفضي (Silver Reflector) بيمرر قد إيه من الضوء مقارنة بالعاكس الأبيض (White Reflector)؟', oEn:["Silver 50%, White 70%","Silver 70% (white light), White 50% (white light)","Silver 100%, White 0%","Both pass 30%"], oAr:["الفضي 50% والأبيض 70%","الفضي 70% (ضوء أبيض) والأبيض 50% (ضوء أبيض)","الفضي 100% والأبيض 0%","الاتنين 30%"], answer:1, eEn:'Silver passes 70% white light and White passes 50% white light; both are fill-light tools.', eAr:'العاكس الفضي بيمرر 70% ضوء أبيض، أما العاكس الأبيض فبيمرر 50% ضوء أبيض.' },
-      { id:'B06', unit:'Lighting', qEn:'What is the exact effect of a Black Reflector in fill-light setups?', qAr:'إيه دور العاكس الأسود (Black Reflector) في توزيع الإضاءة؟', oEn:["Passes 70% warm light","Passes 0% light (blocks/absorbs light)","Spreads light evenly across the room","Converts daylight to 3200K"], oAr:["بيمرر 70% ضوء دافي","بيمرر 0% ضوء (مبيمررش ضوء)","بيوسع وينشر الضوء في الأوضة","بيحول ضوء النهار لـ 3200K"], answer:1, eEn:'The black reflector passes 0% of light, preventing bounce and deepening shadows.', eAr:'العاكس الأسود بيمرر 0% من الضوء عشان يتحكم في الظلال.' },
-      { id:'B07', unit:'Lighting', qEn:'What is the primary function of a Diffuser in lighting setups?', qAr:'إيه الوظيفة الأساسية لمشتت الضوء (Diffuser)؟', oEn:["Blocks all light","Widens and spreads light softly","Turns light color yellow","Focuses light into a sharp harsh beam"], oAr:["بيمنع الضوء تماماً","بيوسع وينشر الضوء","بيحول لون الضوء أصفر","بيركز الضوء في حزمة حادة"], answer:1, eEn:'A diffuser acts as a fill-light tool that widens and spreads light to soften shadows.', eAr:'المشتت (Diffuser) من أدوات الإضاءة المالئة ووظيفته إنه يوسع وينشر الضوء.' },
-      { id:'B08', unit:'Lighting', qEn:'In the standard Three-Point Lighting diagram, what is the correct label for the rear light positioned behind the subject?', qAr:'في المخطط القياسي للإضاءة التلاتية (Three-Point Lighting)، إيه الاسم الصح لمصدر الإضاءة اللي ورا الشخص؟', oEn:["Key Light","Fill Light","Backlight","Side Light"], oAr:["Key Light","Fill Light","الإضاءة الخلفية (Backlight)","إضاءة جانبية (Side Light)"], answer:2, eEn:'In the standard diagram, the rear light is called Backlight; only for the rim light effect is it positioned higher than the front light.', eAr:'في المخطط القياسي اسمها Backlight، وبتتعامل كإضاءة حافة (Rim Light) بس لما تكون أعلى وأقوى من الإضاءة الأمامية.' },
-      { id:'B09', unit:'Lighting', qEn:'Which classic portrait lighting style illuminates one side of the face straight on while leaving the opposite half in shadow for drama and mystery?', qAr:'إيه أسلوب إضاءة البورتريه اللي بينور نص الوش بشكل مستقيم وبيسيب النص التاني في الظل عشان يدي غموض؟', oEn:["Butterfly Lighting","Rembrandt Lighting","Split Lighting","Rim Lighting"], oAr:["إضاءة الفراشة (Butterfly)","إضاءة رامبرانت (Rembrandt)","الإضاءة المنقسمة (Split)","إضاءة الحافة (Rim)"], answer:2, eEn:'Split lighting splits the face cleanly into a lit side and a shadowed side to create dramatic mystery.', eAr:'الإضاءة المنقسمة (Split Lighting) بتدي سحر وغموض عن طريق إضاءة جانب واحد وترك التاني في الظل.' },
-      { id:'B10', unit:'WB', qEn:'When shooting under blue daylight or HMI lighting, which specific WB value should you select to balance it?', qAr:'لما بنصور في إضاءة زرقاء أو ضوء نهار أو كشاف HMI، نختار كام في الـ White Balance عشان نوازنها؟', oEn:["3200K","5600K","2000K","10000K"], oAr:["3200K","5600K","2000K","10000K"], answer:1, eEn:'Blue/daylight room lighting and HMI fixtures are balanced specifically using 5600K in this course.', eAr:'الإضاءة الزرقاء أو ضوء النهار والـ HMI بنوازنها باستخدام القيمة الثابتة 5600K.' },
-      { id:'B11', unit:'History', qEn:'Which two historical items mark (1) the first dark camera and (2) the 1837 commercial photographic process?', qAr:'إيه الاختراعين اللي بيمثلوا (1) أول كاميرا مظلمة و(2) عملية التصوير اللي نزلت السوق سنة 1837؟', oEn:["Camera Obscura & Daguerotype","Kodak Brownie & Autochrome","CCD & CMOS","Mirror Lens & Zoom Lens"], oAr:["الكاميرا أوبسكيورا (Camera Obscura) والداجيروتايب (Daguerotype)","كوداك براوني والأوتوكروم","CCD و CMOS","العدسة المراوية والزوم"], answer:0, eEn:'Camera Obscura is the first dark camera, and Daguerotype hit the market in 1837.', eAr:'الكاميرا أوبسكيورا (Camera Obscura) هي أول كاميرا مظلمة، والداجيروتايب (Daguerotype) نزل الأسواق سنة 1837.' },
-      { id:'B12', unit:'Lighting', qEn:'For the Rim Light effect specifically, how must the backlight be positioned and powered relative to the front light?', qAr:'عشان نحقق تأثير إضاءة الحافة (Rim Light)، الإضاءة الخلفية لازم تكون إزاي بالنسبة للإضاءة الأمامية؟', oEn:["Lower and dimmer than the front light","Higher and brighter than the front light","At the exact same angle as the camera","Turned completely off"], oAr:["أوطى وأضعف من الأمامية","أعلى وأقوى سطوعاً من الأمامية","في نفس زاوية الكاميرا","مطفية تماماً"], answer:1, eEn:'To create a dramatic rim light outline separating the subject from the background, the backlight is placed higher and stronger than the front light.', eAr:'في إضاءة الحافة (Rim Lighting)، الضوء الخلفي بيكون أعلى وأقوى سطوعاً من اللي متسلط على الوش من قدام.' },
-      { id:'B13', unit:'Lenses', qEn:'Which Prime lens focal length is highlighted as the "main" representative value in our course range of 16mm–100mm?', qAr:'في عدسات البرايم (Prime) اللي نطاقها 16mm–100mm في المنهج، أنهي مقاس هو الأساسي؟', oEn:["16mm","35mm","50mm","100mm"], oAr:["16mm","35mm","50mm","100mm"], answer:1, eEn:'The course defines Prime lenses as 16mm–100mm with 35mm as the main value.', eAr:'المنهج بيحدد عدسة البرايم (Prime) من 16mm لـ 100mm وبالأساس 35mm.' },
-      { id:'B14', unit:'Lenses', qEn:'Which Macro focal length is highlighted as the "main" representative value among 50mm, 100mm, and 150mm?', qAr:'بين مقاسات عدسات الماكرو (Macro) اللي هي 50mm و100mm و150mm، أنهي مقاس هو الأساسي؟', oEn:["50mm","100mm","150mm","200mm"], oAr:["50mm","100mm","150mm","200mm"], answer:1, eEn:'Macro lenses come in 50mm, 100mm, and 150mm, with 100mm as the main macro focal length.', eAr:'عدسات الماكرو بتيجي بمقاسات 50mm و100mm و150mm، وأكترهم شهرة كأساسي هو 100mm.' },
-      { id:'B15', unit:'Shots & Angles', qEn:'Which camera angle takes facts objectively as they are without leaning toward dominance or submission?', qAr:'إيه زاوية الكاميرا الموضوعية اللي بتاخد الحقايق زي ما هي ومبتنحازش لأي طرف قوة أو ضعف؟', oEn:["High angle / Bird's eye","Low angle","Eye-level angle","Dutch angle"], oAr:["الزاوية المرتفعة (High Angle)","الزاوية المنخفضة (Low Angle)","زاوية مستوى العين (Eye-level)","الزاوية المائلة"], answer:2, eEn:'Eye-level angle preserves natural dimensions objectively with no power bias.', eAr:'زاوية مستوى العين (Eye-level) موضوعية ومبتديش لا إحساس بالجبروت ولا بالضآلة.' },
-      { id:'B16', unit:'Lighting', qEn:'Why does daylight serve as the primary model for artificial lighting setups?', qAr:'ليه ضوء النهار (الشمس) هو الأساس اللي بنبني عليه قواعد الإضاءة الصناعية؟', oEn:["Because the sun creates multiple shadows in different directions","Because there is one main light source producing one shadow per object","Because sunlight always comes from below","Because daylight requires 3200K"], oAr:["عشان الشمس بتعمل ظلال كتير في كل الاتجاهات","عشان الشمس مصدر ضوء رئيسي واحد وبتعمل ظل واحد لكل جسم","عشان الشمس بتيجي من تحت","عشان ضوء النهار محتاج 3200K"], answer:1, eEn:'Since the sun is a single primary source from above, artificial scenes should maintain one dominant key direction and one shadow per object.', eAr:'الشمس مصدر رئيسي واحد من أعلى وبتعمل ظل واحد، فالإضاءة الصناعية لازم تحترم نفس القاعدة.' }
+      {"id": "B01", "unit": "Lenses", "qEn": "If a Normal Lens question (24×36 mm) offers `35mm`, `40mm`, `50mm`, and `85mm` (NO `43mm`), which is correct?", "qAr": "لو سؤال عن العدسة القياسية (Normal Lens) لإطار 24×36 mm فيه الاختيارات `35mm` و`40mm` و`50mm` و`85mm` (بدون `43mm`)، الإجابة إيه؟", "oEn": ["35mm", "40mm", "50mm", "85mm"], "oAr": ["35mm", "40mm", "50mm", "85mm"], "answer": 2, "eEn": "When 43mm is absent, 50mm is the correct answer for Normal Lens even if 40mm is also listed.", "eAr": "طالما 43mm مش موجودة و50mm موجودة، فالإجابة الصح هي 50mm حتى مع وجود 40mm."},
+      {"id": "B02", "unit": "Lenses", "qEn": "Under this course's Lens Types classification, a static 50mm lens counts as which type?", "qAr": "حسب تصنيف العدسات في المنهج ده، عدسة 50mm الثابتة بتتحسب نوع إيه؟", "oEn": ["Wide-Angle lens", "Telephoto lens", "Prime lens only", "Macro lens only"], "oAr": ["عدسة Wide-Angle", "عدسة Telephoto", "عدسة Prime فقط", "عدسة Macro فقط"], "answer": 1, "eEn": "Telephoto lenses span 50mm–200mm (mainly 50mm), so 50mm counts as telephoto in this course.", "eAr": "عدسات التيليفوتو (Telephoto) نطاقها 50mm–200mm وبالأساس 50mm."},
+      {"id": "B03", "unit": "Lenses", "qEn": "What wide-aperture optical claim does the course source make specifically about Mirror lenses?", "qAr": "إيه الخاصية اللي المنهج بيذكرها عن العدسات المراوية (Mirror Lens) بالنسبة لفتحات العدسة الواسعة؟", "oEn": ["Limited sharply to f/8", "Sharp center above f/1", "Soft center below f/4", "Requires dual iris rings"], "oAr": ["حادة لحد f/8 فقط", "جودة مركز عالية أوسع من f/1", "ضعف بالمركز تحت f/4", "تتطلب حلقتين ديافراجم"], "answer": 1, "eEn": "The course source states Mirror lenses deliver high center quality even wider than f/1.", "eAr": "المنهج بيذكر نصاً إن العدسات المراوية جودتها عالية في المركز حتى مع فتحات أوسع من f/1."},
+      {"id": "B04", "unit": "Lighting", "qEn": "How does a Gold Reflector affect fill light?", "qAr": "العاكس الدهبي (Gold Reflector) بيعمل إيه في الإضاءة المالئة؟", "oEn": ["Passes 50%, warm tone", "Passes 70%, warm tone", "Passes 70%, white tone", "Passes 50%, white tone"], "oAr": ["يمرر 50% دافي", "يمرر 70% دافي", "يمرر 70% أبيض", "يمرر 50% أبيض"], "answer": 1, "eEn": "Gold reflectors pass 70% of light and turn it warm.", "eAr": "العاكس الدهبي بيمرر 70% من الضوء وبيحوله دافي."},
+      {"id": "B05", "unit": "Lighting", "qEn": "How do Silver and White reflectors compare in light transmission?", "qAr": "المقارنة الصح بين العاكس الفضي والأبيض في تمرير الضوء إيه؟", "oEn": ["Silver 50% / White 70%", "Silver 70% / White 50%", "Silver 70% / White 70%", "Silver 50% / White 50%"], "oAr": ["الفضي 50% / الأبيض 70%", "الفضي 70% / الأبيض 50%", "الفضي 70% / الأبيض 70%", "الفضي 50% / الأبيض 50%"], "answer": 1, "eEn": "Both keep light white, but Silver passes 70% while White passes 50%.", "eAr": "الاتنين بيحافظوا على الضوء أبيض، لكن الفضي بيمرر 70% والأبيض 50%."},
+      {"id": "B06", "unit": "Lighting", "qEn": "What percentage of light does a Black Reflector pass?", "qAr": "العاكس الأسود (Black Reflector) بيمرر قد إيه من الضوء؟", "oEn": ["0%", "20%", "30%", "50%"], "oAr": ["0%", "20%", "30%", "50%"], "answer": 0, "eEn": "A Black reflector passes 0% (none) of light to deepen shadows.", "eAr": "العاكس الأسود بيمرر 0% من الضوء."},
+      {"id": "B07", "unit": "Lighting", "qEn": "What is the core effect of a Diffuser when used as a fill-light tool?", "qAr": "إيه التأثير الأساسي لمشتت الضوء (Diffuser) كأداة إضاءة مالئة؟", "oEn": ["Warms light temperature", "Blocks unwanted bounce", "Widens and spreads light", "Focuses light into a spot"], "oAr": ["يدفي حرارة الضوء", "يمنع الانعكاس غير المرغوب", "يوسع وينشر الضوء", "يركز الضوء في بقعة"], "answer": 2, "eEn": "A diffuser widens and spreads light to soften harsh shadows.", "eAr": "المشتت (Diffuser) بيوسع وينشر الضوء."},
+      {"id": "B08", "unit": "Lighting", "qEn": "In the standard Three-Point Lighting diagram, what is the rear light labeled?", "qAr": "في المخطط القياسي للإضاءة التلاتية (Three-Point Lighting)، اسم الضوء اللي ورا الشخص إيه؟", "oEn": ["Key Light", "Fill Light", "Backlight", "Side Light"], "oAr": ["Key Light", "Fill Light", "Backlight", "Side Light"], "answer": 2, "eEn": "In the standard diagram it is labeled Backlight; it becomes a rim light effect only when placed higher than the front light.", "eAr": "في المخطط القياسي اسمها Backlight، وتأثير Rim Light بيحصل لما تتحط أعلى من الإضاءة الأمامية."},
+      {"id": "B09", "unit": "Lighting", "qEn": "Which classic portrait lighting style connects the nose and cheek shadows to form a triangle of light on the shadowed cheek?", "qAr": "إيه أسلوب إضاءة البورتريه اللي بيوصل ظل الأنف بظل الخد عشان يعمل مثلث ضوء على الخد؟", "oEn": ["Butterfly Lighting", "Rembrandt Lighting", "Split Lighting", "Rim Lighting"], "oAr": ["إضاءة الفراشة (Butterfly)", "إضاءة رامبرانت (Rembrandt)", "الإضاءة المنقسمة (Split)", "إضاءة الحافة (Rim)"], "answer": 1, "eEn": "Rembrandt lighting forms a distinct triangle of light on the cheek opposite the key light.", "eAr": "إضاءة رامبرانت (Rembrandt) بتعمل مثلث ضوء مميز على الخد المظلم."},
+      {"id": "B10", "unit": "Lighting", "qEn": "Which classic portrait lighting style lights one side of the face directly while leaving the other half in shadow?", "qAr": "إيه أسلوب إضاءة البورتريه اللي بينور جانب من الوش مباشرة وبيسيب النص التاني في الظل؟", "oEn": ["Butterfly Lighting", "Rembrandt Lighting", "Split Lighting", "Rim Lighting"], "oAr": ["إضاءة الفراشة (Butterfly)", "إضاءة رامبرانت (Rembrandt)", "الإضاءة المنقسمة (Split)", "إضاءة الحافة (Rim)"], "answer": 2, "eEn": "Split lighting divides the face cleanly into lit and shadowed halves for mystery and drama.", "eAr": "الإضاءة المنقسمة (Split Lighting) بتدي غموض ودراما عالية."},
+      {"id": "B11", "unit": "Lighting", "qEn": "For the Rim Light effect, how is the backlight positioned and powered relative to the front light?", "qAr": "عشان نحقق تأثير إضاءة الحافة (Rim Light)، الإضاءة الخلفية لازم تكون إزاي مقارنة بالأمامية؟", "oEn": ["Lower and dimmer", "Same height and equal", "Higher and brighter", "Lower and brighter"], "oAr": ["أوطى وأضعف", "نفس الارتفاع والقوة", "أعلى وأقوى سطوعاً", "أوطى وأقوى سطوعاً"], "answer": 2, "eEn": "Rim lighting places a brighter backlight higher behind the head to separate the subject from the background.", "eAr": "إضاءة الحافة (Rim Light) بتحتاج ضوء خلفي أعلى وأقوى سطوعاً من الأمامي."},
+      {"id": "B12", "unit": "WB", "qEn": "A scene lit by HMI fixtures matches which course WB reference number?", "qAr": "مشهد منور بكشافات HMI بنوازنه على أنهي رقم White Balance في المنهج؟", "oEn": ["3200K", "4000K", "5600K", "7000K"], "oAr": ["3200K", "4000K", "5600K", "7000K"], "answer": 2, "eEn": "HMI and blue/daylight sources are balanced specifically at 5600K.", "eAr": "كشافات HMI وضوء النهار الأزرق بنوازنهم على 5600K."},
+      {"id": "B13", "unit": "Lenses", "qEn": "In the course Prime lens range (16mm–100mm), which focal length is designated as the main value?", "qAr": "في نطاق عدسات البرايم (16mm–100mm)، أنهي مقاس هو الأساسي في المنهج؟", "oEn": ["16mm", "35mm", "50mm", "85mm"], "oAr": ["16mm", "35mm", "50mm", "85mm"], "answer": 1, "eEn": "Prime lenses span 16mm–100mm, with 35mm highlighted as the main value.", "eAr": "عدسات البرايم نطاقها 16mm–100mm وبالأساس 35mm."},
+      {"id": "B14", "unit": "Lenses", "qEn": "Among standard Macro focal lengths (50mm, 100mm, 150mm), which is the main value?", "qAr": "بين أطوال عدسات الماكرو (50mm، 100mm، 150mm)، أنهي مقاس هو الأساسي؟", "oEn": ["50mm", "100mm", "150mm", "200mm"], "oAr": ["50mm", "100mm", "150mm", "200mm"], "answer": 1, "eEn": "100mm is the main representative focal length for Macro lenses.", "eAr": "المقاس الأساسي لعدسات الماكرو هو 100mm."},
+      {"id": "B15", "unit": "History", "qEn": "In which year did Daguerotype hit the market, following Talbot's 1835 contact print?", "qAr": "في سنة كام الداجيروتايب (Daguerotype) نزل الأسواق بعد تجربة تالبوت (Talbot) سنة 1835؟", "oEn": ["1836", "1837", "1839", "1840"], "oAr": ["1836", "1837", "1839", "1840"], "answer": 1, "eEn": "Daguerotype reached the market in 1837 according to our course source.", "eAr": "الداجيروتايب (Daguerotype) وصل الأسواق سنة 1837 حسب المنهج."},
+      {"id": "B16", "unit": "Lighting", "qEn": "Which rule from sunlight governs artificial lighting setups?", "qAr": "أنهي قاعدة من ضوء الشمس بنطبقها في الإضاءة الصناعية؟", "oEn": ["Multiple key lights per subject", "One key light, one shadow", "Low-angle key light by default", "Equal power for all lights"], "oAr": ["أكتر من ضوء رئيسي لكل جسم", "مصدر رئيسي واحد وظل واحد", "ضوء رئيسي من تحت كقاعدة", "قوة متساوية لكل الكشافات"], "answer": 1, "eEn": "Sunlight comes from one primary source above, so artificial setups aim for one dominant key direction and one shadow per object.", "eAr": "الشمس مصدر رئيسي واحد من أعلى وبتعمل ظل واحد، فبنحترم نفس القاعدة في الإضاءة الصناعية."}
     ];
 
     // Section 3 — True / False Quiz: 40 Questions (T01–T40, 20 True / 20 False — NEVER shuffled!)
     const TF_QS = [
-      { id:'T01', unit:'History', qEn:'Camera Obscura is considered the first camera ("first dark camera") in photography history.', qAr:'الكاميرا أوبسكيورا (Camera Obscura) بتعتبر أول كاميرا ("أول كاميرا مظلمة") في تاريخ التصوير.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Ibn al-Haytham practically used the dark room with a pinhole as the first dark camera.', eAr:'صح — ابن الهيثم استخدم الغرفة المظلمة عملياً كأول كاميرا مظلمة قديماً.' },
-      { id:'T02', unit:'History', qEn:"Louis Daguerre's Daguerotype process hit the commercial market in 1888.", qAr:'عملية الداجيروتايب (Daguerotype) بتاعة لويس داجير (Louis Daguerre) نزلت الأسواق سنة 1888.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Daguerotype hit the market in 1837, while Kodak launched in 1888.', eAr:'خطأ — الداجيروتايب (Daguerotype) نزل الأسواق سنة 1837 مش 1888.' },
-      { id:'T03', unit:'History', qEn:'Ibn al-Haytham proved that vision happens when light reflects off objects and enters the eye.', qAr:'ابن الهيثم أثبت إن الرؤية بتحصل لما الضوء ينعكس من الأجسام ويدخل العين.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — He overturned the old theory that the eye itself emits light rays.', eAr:'صح — ابن الهيثم صحح النظرية القديمة اللي كانت بتقول إن العين بتطلع أشعة.' },
-      { id:'T04', unit:'History', qEn:'The Kodak Brownie camera launched in 1900 helped start the culture of photographing everyday life.', qAr:'كاميرا كوداك براوني (Kodak Brownie) سنة 1900 ساعدت في نشر ثقافة تصوير الحياة اليومية.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — The affordable Brownie made photography accessible to amateurs and children.', eAr:'صح — كانت رخيصة ومتاحة للهواة والأطفال لتوثيق يومياتهم.' },
-      { id:'T05', unit:'History', qEn:'Kodachrome (1935) was the first commercial color film in history.', qAr:'فيلم كوداكروم (Kodachrome) سنة 1935 كان أول فيلم ملون تجاري في التاريخ.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Autochrome by the Lumière brothers (1907) was the first commercial color film.', eAr:'خطأ — أول فيلم ملون تجاري هو أوتوكروم (Autochrome) سنة 1907.' },
-      { id:'T06', unit:'History', qEn:'James Clerk Maxwell demonstrated the first scientific color photograph in 1861 using red, green, and blue filters.', qAr:'جيمس كليرك ماكسويل (James Clerk Maxwell) عرض أول صورة ملونة علمياً سنة 1861 باستخدام فلاتر أحمر وأخضر وأزرق.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Three monochrome shots through RGB filters were combined to create the first color photo.', eAr:'صح — تم التقاط 3 صور بالأبيض والأسود من خلال مرشحات حمراء وخضراء وزرقاء وجمعها.' },
-      { id:'T07', unit:'History', qEn:'The first digital camera built by Steven Sasson in 1975 captured high-resolution 24-megapixel color photos.', qAr:'أول كاميرا رقمية بناها ستيفن ساسون (Steven Sasson) سنة 1975 كانت بتصور ألوان بدقة 24 ميجابكسل.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — It captured monochrome images at roughly 0.01 megapixels.', eAr:'خطأ — كانت بتلقط صور أحادية اللون بدقة 0.01 ميجابكسل تقريباً.' },
-      { id:'T08', unit:'Composition', qEn:'The Golden Section ratio is approximately 1 : 1.618.', qAr:'نسبة القطاع الذهبي (Golden Section) هي تقريباً 1 : 1.618.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — This ratio creates aesthetically pleasing rhythms in nature, architecture, and photography.', eAr:'صح — القطاع الذهبي بيخلق إيقاعات مقبولة جمالياً.' },
-      { id:'T09', unit:'Composition', qEn:"Breaking composition rules is strictly forbidden even if it serves the director's artistic vision.", qAr:'كسر قواعد التكوين ممنوع تماماً حتى لو ده بيخدم الرؤية الفنية للمخرج.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Rules can be broken intentionally for the artistic vision of the photographer or director.', eAr:'خطأ — ينفع نكسر القواعد لخدمة الرؤية الفنية للمصور أو المخرج.' },
-      { id:'T10', unit:'Composition', qEn:"Symmetry creates balance, visual rhythm, and comfort for the viewer's mind.", qAr:'السيمترية (Symmetry) بتدي توازن وإيقاع وراحة للذهن.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Matching halves unify elements and bring harmony to the frame.', eAr:'صح — التماثل بيربط عناصر العمل الفني وبيضفي عليه جمالاً.' },
-      { id:'T11', unit:'Shots & Angles', qEn:'An American Shot frames the full human body from head to toe.', qAr:'اللقطة الأمريكية (American Shot) بتبين الجسم كامل من الرأس لحد القدمين.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — An American Shot shows two-thirds of the body down to the knees; Long Shot shows head to toe.', eAr:'خطأ — اللقطة الأمريكية بتبين تلتين الجسم لحد الركبتين بس.' },
-      { id:'T12', unit:'Shots & Angles', qEn:'A High Angle shot compresses the subject and suggests smallness or vulnerability.', qAr:'الزاوية المرتفعة (High Angle) بتضغط الشكل وتدي إحساس بالضآلة والانسحاق.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Looking down from above diminishes the subject visually.', eAr:'صح — التصوير من أعلى لأسفل بيوحي بالتدني والضآلة.' },
-      { id:'T13', unit:'Shots & Angles', qEn:'An Eye-level angle leans strongly toward making the subject appear powerful and dictatorial.', qAr:'زاوية مستوى العين (Eye-level) بتميل لإنها تبين الشخصية جبارة وديكتاتورية.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — That is the Low Angle; Eye-level is objective and neutral with no power bias.', eAr:'خطأ — ده تأثير الزاوية المنخفضة (Low Angle)، أما الـ Eye-level فموضوعية ومحايدة.' },
-      { id:'T14', unit:'Shots & Angles', qEn:'A Medium Shot frames a character from the head down to the waist only.', qAr:'اللقطة المتوسطة (Medium Shot) بتبين الجسم لحد منطقة الوسط بس.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Medium Shot cuts cleanly around the waist.', eAr:'صح — اللقطة المتوسطة بتظهر الجسم حتى منطقة الخصر.' },
-      { id:'T15', unit:'Cameras', qEn:'Mirrorless cameras use a mechanical mirror and pentaprism just like DSLRs.', qAr:'كاميرات Mirrorless فيها مرآة ميكانيكية ومنشور خماسي زي الـ DSLR بالضبط.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Mirrorless cameras lack a mirror and display the scene directly on an EVF or LCD screen.', eAr:'خطأ — كاميرات Mirrorless مفيهاش مرآة وبتعرض الصورة إلكترونياً على شاشة أو EVF.' },
-      { id:'T16', unit:'Cameras', qEn:'DSLR cameras generally have longer battery life than Mirrorless cameras.', qAr:'عمر بطارية كاميرات الـ DSLR عادةً أطول من كاميرات Mirrorless.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — An optical viewfinder consumes less power than a constantly running electronic screen.', eAr:'صح — عشان الـ DSLR مبتعتمدش على تشغيل شاشة إلكترونية باستمرار.' },
-      { id:'T17', unit:'Exposure', qEn:'Overexposure loses tonal detail primarily in the shadow areas.', qAr:'التعريض الزائد (Overexposure) بيفقد تفاصيل الصورة بالأساس في مناطق الظلال.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Overexposure loses detail in highlights; underexposure loses detail in shadows.', eAr:'خطأ — التعريض الزائد بيفقد التفاصيل في مناطق الإضاءة العالية.' },
-      { id:'T18', unit:'Exposure', qEn:'The ISO range defined in this course is from 50 to 6400+.', qAr:'نطاق الحساسية (ISO) المعتمد في المنهج من 50 لـ 6400+.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Our course specifies ISO sensitivity spanning 50 up to 6400+.', eAr:'صح — الـ ISO في المنهج بيبدأ من 50 لحد 6400+.' },
-      { id:'T19', unit:'Exposure', qEn:'Slow shutter speeds are used to freeze extremely fast sports action with zero motion blur.', qAr:'سرعات الغالق البطيئة بنستخدمها عشان نثبّت الحركة الرياضية السريعة من غير أي اهتزاز.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Fast shutter speeds freeze motion; slow shutter speeds capture motion blur.', eAr:'خطأ — السرعات العالية هي اللي بتثبت الحركة، البطيئة بتعمل أثر حركة.' },
-      { id:'T20', unit:'Exposure', qEn:'A wider aperture (like f/1.4) lets more light hit the sensor than a narrow aperture (like f/16).', qAr:'فتحة العدسة الواسعة (زي f/1.4) بتدخل ضوء أكتر للسينسور من الفتحة الضيقة (زي f/16).', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Lower f-numbers represent larger openings that allow more light through.', eAr:'صح — الرقم الأقل معناه فتحة أوسع بتمرر ضوء أكتر.' },
-      { id:'T21', unit:'Exposure', qEn:'Spot metering calculates exposure by averaging light evenly across the entire frame.', qAr:'وضع Spot Metering بيحسب التعريض عن طريق متوسط الضوء في الكادر كله بالتساوي.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Spot metering reads light from one tiny specific point; average/matrix reads the whole frame.', eAr:'خطأ — الـ Spot Metering بيقيس من نقطة صغيرة ومحددة جداً.' },
-      { id:'T22', unit:'Lenses', qEn:'The Law of Diagonal in this course uses the sensor size of 24×36 mm.', qAr:'قانون الوتر (Law of Diagonal) في المنهج بتاعنا بيتحسب على مقاس سينسور 24×36 mm.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — The full-frame 35mm sensor dimensions are 24×36 mm, yielding a diagonal near 43mm.', eAr:'صح — أبعاد الإطار هي 24×36 mm.' },
-      { id:'T23', unit:'Lenses', qEn:'Prime lenses typically support fast built-in autofocus and never need a Focus Puller.', qAr:'عدسات البرايم (Prime) عادةً بتدعم الأوتوفوكس ومبتحتاجش Focus Puller أبداً.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — In this course, Prime lenses do not support autofocus and require a Focus Puller.', eAr:'خطأ — عدسات البرايم مبتدعمش الـ Autofocus وبتحتاج Focus Puller.' },
-      { id:'T24', unit:'Lenses', qEn:'A Telephoto lens is a static lens in this course usually ranging from 50mm to 200mm (mainly 50mm).', qAr:'عدسة التيليفوتو (Telephoto) عدسة ثابتة في المنهج ونطاقها عادةً من 50mm لـ 200mm (وبالأساس 50mm).', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — 50mm counts as a telephoto lens under this course\'s definitions.', eAr:'صح — في المنهج ده 50mm بتتحسب عدسة تيليفوتو (Telephoto).' },
-      { id:'T25', unit:'Lenses', qEn:'Wide-angle lenses decrease depth of field and compress the distance between objects.', qAr:'عدسات الزاوية الواسعة (Wide-Angle) بتقلل عمق الميدان وبتضغط المسافة بين الأجسام.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Wide-angle lenses increase depth of field and expand space; telephoto compresses distance.', eAr:'خطأ — الوايد أنجل بتزود عمق الميدان وبتدي مجال رؤية أوسع.' },
-      { id:'T26', unit:'Lenses', qEn:'The 18–55mm Zoom lens is an all-in-one lens covering 18mm wide, 35mm prime, and 50mm telephoto.', qAr:'عدسة الزوم 18–55mm هي عدسة شاملة بتغطي 18mm وايد، و35mm برايم، و50mm تيليفوتو.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Its non-static zoom slider spans all three focal categories.', eAr:'صح — بتجمع التلات نطاقات في عدسة زوم واحدة.' },
-      { id:'T27', unit:'Lenses', qEn:'A Macro lens set at 1:1 shows an object at three times the size of the sensor.', qAr:'عدسة الماكرو (Macro) على نسبة 1:1 بتظهر الشيء بحجم أكبر 3 مرات من حجم السينسور.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — 1:1 shows the object at life-size on the sensor; 3:1 makes it 3× the sensor size.', eAr:'خطأ — نسبة 1:1 بتظهره بحجمه الحقيقي، أما 3:1 هي اللي بتكبره 3 مرات.' },
-      { id:'T28', unit:'Lenses', qEn:'Mirror lenses use light reflection instead of refraction and are free of chromatic aberration.', qAr:'العدسات المراوية (Mirror Lenses) بتعتمد على انعكاس الضوء بدل انكساره ومفيهاش زيغ لوني.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Reflective optics eliminate chromatic aberration and allow a compact cylindrical design.', eAr:'صح — نظام الانعكاس بيخليها خالية من الزيغ اللوني.' },
-      { id:'T29', unit:'Lenses', qEn:'Mirror lenses have a built-in mechanical iris diaphragm just like standard Prime lenses.', qAr:'العدسات المراوية (Mirror Lenses) فيها ديافراجم ميكانيكي زي عدسات البرايم العادية.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Mirror lenses have no diaphragm and use neutral density filters to control light instead.', eAr:'خطأ — مفيهاش ديافراجم وبتستخدم فلاتر محايدة للتحكم في الضوء.' },
-      { id:'T30', unit:'Depth of Field', qEn:'Increasing the f-number (using a narrower aperture) increases Depth of Field.', qAr:'كل ما الرقم البؤري يعلى (فتحة عدسة أضيق) كل ما عمق الميدان يزيد.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Higher f-numbers keep more elements in sharp focus from foreground to background.', eAr:'صح — الرقم البؤري العالي بيزود عمق الميدان والعناصر اللي في الفوكس.' },
-      { id:'T31', unit:'WB', qEn:'Yellow/warm room light should be balanced using 5600K.', qAr:'الإضاءة الصفرا الدافية في الأوضة بنوازنها باستخدام 5600K.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Yellow/warm room light is balanced using 3200K; blue/daylight/HMI uses 5600K.', eAr:'خطأ — الإضاءة الصفرا الدافية بنوازنها على 3200K مش 5600K.' },
-      { id:'T32', unit:'WB', qEn:'Blue daylight and HMI fixtures are balanced using 5600K.', qAr:'ضوء النهار الأزرق وكشافات الـ HMI بنوازنها على 5600K.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — 5600K is our specific WB reference value for blue/daylight and HMI lighting.', eAr:'صح — قيمة 5600K مخصصة لضوء النهار الأزرق والـ HMI.' },
-      { id:'T33', unit:'WB', qEn:'Light that leans toward yellow is called "warm," while light leaning toward blue is called "cool."', qAr:'الضوء اللي مايل للأصفر بنقول عليه دافي (Warm)، واللي مايل للأزرق بنقول عليه بارد (Cool).', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — White represents neutrality between warm yellow and cool blue temperatures.', eAr:'صح — الأصفر دافي، والأزرق بارد، والأبيض هو الاعتدال.' },
-      { id:'T34', unit:'Lighting', qEn:'Flash lighting is a continuous light source that lets you see shadows continuously before taking the photo.', qAr:'إضاءة الفلاش (Flash) هي إضاءة مستمرة بتخليك تشوف الظلال طول الوقت قبل التصوير.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — Flash is a fast burst used to freeze motion; Tungsten, HMI, Fluorescent, and LED are continuous lights.', eAr:'خطأ — الفلاش إضاءة سريعة لتثبيت الحركة، مش مستمرة.' },
-      { id:'T35', unit:'Lighting', qEn:'A Gold Reflector passes 70% of light and turns it warm.', qAr:'العاكس الدهبي (Gold Reflector) بيمرر 70% من الضوء وبيخليه دافي (Warm).', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Gold is a fill-light tool reflecting 70% warm light.', eAr:'صح — بيمرر 70% ضوء وبيحوله للون الدافي.' },
-      { id:'T36', unit:'Lighting', qEn:'A White Reflector passes 70% of light and turns it warm.', qAr:'العاكس الأبيض (White Reflector) بيمرر 70% من الضوء وبيخليه دافي.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — A White reflector passes 50% of light and keeps it white.', eAr:'خطأ — العاكس الأبيض بيمرر 50% بس وبيسيب الضوء أبيض.' },
-      { id:'T37', unit:'Lighting', qEn:'A Silver Reflector passes 70% of light and keeps it white.', qAr:'العاكس الفضي (Silver Reflector) بيمرر 70% من الضوء وبيحافظ عليه أبيض.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Silver reflects 70% white light without warming its color.', eAr:'صح — العاكس الفضي بيمرر 70% ضوء أبيض زي ما هو.' },
-      { id:'T38', unit:'Lighting', qEn:'A Black Reflector passes 50% of light into the shadow area.', qAr:'العاكس الأسود (Black Reflector) بيمرر 50% من الضوء لمناطق الظل.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — A Black reflector passes 0% (none) of light.', eAr:'خطأ — العاكس الأسود بيمرر 0% (ولا حاجة) من الضوء.' },
-      { id:'T39', unit:'Lighting', qEn:'A Diffuser is a fill-light tool that widens and spreads light.', qAr:'المشتت (Diffuser) أداة إضاءة مالئة بتوسع وتنشر الضوء.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:0, eEn:'True — Diffusers soften harsh beams by widening and spreading light.', eAr:'صح — المشتت بيوسع وينشر الضوء عشان ينعم الظلال.' },
-      { id:'T40', unit:'Lighting', qEn:'In the standard Three-Point Lighting diagram, the rear light is always labeled "Rim Light."', qAr:'في المخطط القياسي للإضاءة التلاتية (Three-Point Lighting)، الإضاءة اللي ورا دايماً اسمها Rim Light.', oEn:["True","False"], oAr:["صح (صواب)","خطأ"], answer:1, eEn:'False — It is labeled Backlight; only for the rim light effect is the backlight positioned higher than the front light.', eAr:'خطأ — اسمها Backlight، وبتبقى Rim Light بس في تأثير إضاءة الحافة لما تتحط أعلى من الإضاءة الأمامية.' }
+      {"id": "T01", "unit": "History", "qEn": "Camera Obscura is considered the first camera (\"first dark camera\") in history.", "qAr": "الكاميرا أوبسكيورا (Camera Obscura) بتعتبر أول كاميرا (\"أول كاميرا مظلمة\") في التاريخ.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Ibn al-Haytham used the pinhole dark room practically as the first dark camera.", "eAr": "صح — ابن الهيثم استخدم الغرفة المظلمة عملياً كأول كاميرا مظلمة."},
+      {"id": "T02", "unit": "History", "qEn": "Louis Daguerre's Daguerotype process hit the commercial market in 1835.", "qAr": "عملية الداجيروتايب (Daguerotype) بتاعة لويس داجير (Louis Daguerre) نزلت الأسواق سنة 1835.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Daguerotype hit the market in 1837; 1835 was Talbot's positive/negative window print.", "eAr": "خطأ — الداجيروتايب (Daguerotype) نزل الأسواق سنة 1837 مش 1835."},
+      {"id": "T03", "unit": "History", "qEn": "Ibn al-Haytham proved that vision happens when light reflects off objects and enters the eye.", "qAr": "ابن الهيثم أثبت إن الرؤية بتحصل لما الضوء ينعكس من الأجسام ويدخل العين.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — He disproved the older theory that the eye itself emits rays.", "eAr": "صح — ابن الهيثم صحح النظرية القديمة اللي كانت بتقول إن العين بتطلع أشعة."},
+      {"id": "T04", "unit": "History", "qEn": "Joseph Nicéphore Niépce captured the first permanent photograph in 1827.", "qAr": "جوزيف نيسفور نيبسي (Joseph Nicéphore Niépce) التقط أول صورة فوتوغرافية ثابتة سنة 1827.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — He recorded a view from his window after hours of exposure in a Camera Obscura.", "eAr": "صح — سجل أول صورة ثابتة من شباك أوضته سنة 1827."},
+      {"id": "T05", "unit": "History", "qEn": "Kodachrome (1935) was the first commercial color film launched to the public.", "qAr": "فيلم كوداكروم (Kodachrome) سنة 1935 كان أول فيلم ملون تجاري يتطرح للجمهور.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Autochrome by the Lumière brothers (1907) was the first commercial color film.", "eAr": "خطأ — أول فيلم ملون تجاري هو أوتوكروم (Autochrome) سنة 1907."},
+      {"id": "T06", "unit": "History", "qEn": "James Clerk Maxwell demonstrated the first scientific color photograph in 1861 using red, green, and blue filters.", "qAr": "جيمس كليرك ماكسويل (James Clerk Maxwell) عرض أول صورة ملونة علمياً سنة 1861 باستخدام فلاتر أحمر وأخضر وأزرق.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Three black-and-white exposures through RGB filters were combined to form color.", "eAr": "صح — تم جمع 3 صور بالأبيض والأسود متصورة بفلاتر RGB."},
+      {"id": "T07", "unit": "History", "qEn": "Steven Sasson's 1975 digital camera captured monochrome images at about 1.0 megapixel.", "qAr": "أول كاميرا رقمية صممها ستيفن ساسون (Steven Sasson) سنة 1975 كانت بتلقط صور أحادية اللون بدقة 1.0 ميجابكسل.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Its resolution was about 0.01 megapixels, not 1.0 megapixel.", "eAr": "خطأ — دقتها كانت حوالي 0.01 ميجابكسل مش 1.0."},
+      {"id": "T08", "unit": "Composition", "qEn": "The Golden Section ratio is approximately 1 : 1.618.", "qAr": "نسبة القطاع الذهبي (Golden Section) هي تقريباً 1 : 1.618.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — This proportion creates pleasing visual rhythms across nature and art.", "eAr": "صح — القطاع الذهبي نسبته التقريبية 1 : 1.618."},
+      {"id": "T09", "unit": "Composition", "qEn": "Composition rules may be broken only when technical exposure settings fail.", "qAr": "قواعد التكوين مسموح نكسرها بس لما إعدادات التعريض تفشل.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Rules are broken intentionally to serve the artistic vision of the photographer or director.", "eAr": "خطأ — بتتكسر لخدمة الرؤية الفنية للمصور أو المخرج."},
+      {"id": "T10", "unit": "Composition", "qEn": "Symmetry creates balance, visual rhythm, and mental comfort.", "qAr": "السيمترية (Symmetry) بتدي توازن وإيقاع وراحة للذهن.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Matching halves bring unity and harmony to the frame.", "eAr": "صح — التماثل بين النصين بيدي راحة وجمال للتكوين."},
+      {"id": "T11", "unit": "Shots & Angles", "qEn": "An American Shot frames the subject from head to waist.", "qAr": "اللقطة الأمريكية (American Shot) بتبين الشخصية من الرأس لحد الوسط.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — An American Shot shows two-thirds of the body down to the knees; Medium Shot frames to the waist.", "eAr": "خطأ — اللقطة الأمريكية لحد الركبتين، والـ Medium Shot هي اللي لحد الوسط."},
+      {"id": "T12", "unit": "Shots & Angles", "qEn": "A High Angle shot compresses the subject and suggests smallness.", "qAr": "الزاوية المرتفعة (High Angle) بتضغط الشكل وتدي إحساس بالضآلة.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Looking down visually diminishes the subject.", "eAr": "صح — التصوير من أعلى لأسفل بيوحي بالضآلة والانسحاق."},
+      {"id": "T13", "unit": "Shots & Angles", "qEn": "Eye-level angle portrays subjects objectively without leaning toward dominance or submission.", "qAr": "زاوية مستوى العين (Eye-level) بتصور الشخصيات بموضوعية من غير انحياز للقوة أو الضعف.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — It keeps the camera on the subject's horizontal plane for unbiased realism.", "eAr": "صح — زاوية مستوى العين موضوعية ومبتنحازش لأي طرف قوة."},
+      {"id": "T14", "unit": "Shots & Angles", "qEn": "A Long Shot frames only the subject's face and shoulders.", "qAr": "اللقطة الواسعة (Long Shot) بتظهر الوش والكتفين بس.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — A Long Shot shows the full body from head to toe plus part of the location.", "eAr": "خطأ — اللقطة الواسعة بتبين الجسم كامل من الرأس للقدمين."},
+      {"id": "T15", "unit": "Cameras", "qEn": "Mirrorless cameras remove the mechanical mirror and display the scene electronically.", "qAr": "كاميرات Mirrorless بتستغني عن المرآة الميكانيكية وبتعرض المشهد إلكترونياً.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Light travels straight to the sensor and previews on an EVF or rear LCD.", "eAr": "صح — الضوء بيدخل للسينسور مباشرة والمعاينة بتكون على شاشة أو EVF."},
+      {"id": "T16", "unit": "Cameras", "qEn": "Mirrorless cameras typically offer longer battery life than DSLRs.", "qAr": "بطارية كاميرات Mirrorless عادةً بتقعد أطول من كاميرات الـ DSLR.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — DSLRs last longer because an OVF does not need constant power like an EVF/LCD.", "eAr": "خطأ — بطارية الـ DSLR أطول لأن المعين البصري مبيسحبش طاقة باستمرار."},
+      {"id": "T17", "unit": "Exposure", "qEn": "Overexposure loses tonal detail primarily in shadow areas.", "qAr": "التعريض الزائد (Overexposure) بيفقد التفاصيل بالأساس في مناطق الظلال.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Overexposure clips highlights; underexposure clips shadows.", "eAr": "خطأ — التعريض الزائد بيفقد تفاصيل الإضاءة العالية، مش الظلال."},
+      {"id": "T18", "unit": "Exposure", "qEn": "The ISO sensitivity range in this course runs from 50 to 6400+.", "qAr": "نطاق حساسية الـ ISO في المنهج من 50 لـ 6400+.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Our course specifies ISO from 50 up to 6400+.", "eAr": "صح — نطاق الـ ISO المعتمد من 50 لـ 6400+."},
+      {"id": "T19", "unit": "Exposure", "qEn": "A shutter speed of 1/15 sec is faster at freezing motion than 1/250 sec.", "qAr": "سرعة الغالق 1/15 ثانية أسرع في تثبيت الحركة من 1/250 ثانية.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — 1/250 sec is much faster than 1/15 sec and freezes motion far better.", "eAr": "خطأ — 1/250 ثانية أسرع بكتير في تثبيت الحركة."},
+      {"id": "T20", "unit": "Exposure", "qEn": "Aperture f/1.4 lets more light reach the sensor than f/8.", "qAr": "فتحة العدسة f/1.4 بتدخل ضوء أكتر للسينسور من f/8.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Lower f-numbers correspond to wider diaphragm openings.", "eAr": "صح — الرقم الأقل معناه فتحة أوسع بتدخل ضوء أكتر."},
+      {"id": "T21", "unit": "Exposure", "qEn": "Spot metering averages light evenly across the entire frame.", "qAr": "وضع Spot Metering بيحسب متوسط الإضاءة في الكادر كله بالتساوي.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Spot metering reads only a tiny targeted spot; average/matrix measures the full frame.", "eAr": "خطأ — الـ Spot Metering بيقيس من نقطة صغيرة ومحددة بس."},
+      {"id": "T22", "unit": "Lenses", "qEn": "The Law of Diagonal in this course uses a 24×36 mm sensor size.", "qAr": "قانون الوتر (Law of Diagonal) في المنهج بيتحسب على سينسور مقاس 24×36 mm.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Its diagonal is √(36² + 24²) ≈ 43 mm.", "eAr": "صح — أبعاد الإطار هي 24×36 mm."},
+      {"id": "T23", "unit": "Lenses", "qEn": "The main focal length for Prime lenses (16mm–100mm) in this course is 50mm.", "qAr": "البعد البؤري الأساسي لعدسات البرايم (16mm–100mm) في المنهج هو 50mm.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — 35mm is the main Prime lens focal length; 50mm is the main Telephoto focal length.", "eAr": "خطأ — الأساسي في البرايم 35mm، أما 50mm فهو الأساسي في التيليفوتو."},
+      {"id": "T24", "unit": "Lenses", "qEn": "In this course, a static 50mm lens counts as a Telephoto lens.", "qAr": "في المنهج ده عدسة 50mm الثابتة بتتحسب عدسة تيليفوتو (Telephoto).", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Telephoto covers 50mm–200mm (mainly 50mm).", "eAr": "صح — نطاق التيليفوتو من 50mm لـ 200mm وبالأساس 50mm."},
+      {"id": "T25", "unit": "Lenses", "qEn": "Wide-angle lenses (16mm–35mm) compress distance and decrease depth of field.", "qAr": "عدسات الوايد أنجل (16mm–35mm) بتضغط المسافة وبتقلل عمق الميدان.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Wide-angle lenses increase depth of field and broaden the field of view.", "eAr": "خطأ — الوايد أنجل بتزود عمق الميدان وبتوسع زاوية الرؤية."},
+      {"id": "T26", "unit": "Lenses", "qEn": "The 18–55mm Zoom lens covers 18mm wide, 35mm prime, and 50mm telephoto.", "qAr": "عدسة الزوم 18–55mm بتغطي 18mm وايد، و35mm برايم، و50mm تيليفوتو.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — It is the all-in-one zoom lens spanning all three categories.", "eAr": "صح — بتجمع التلات نطاقات في عدسة واحدة."},
+      {"id": "T27", "unit": "Lenses", "qEn": "A Macro lens set to 1:1 enlarges the subject to three times the sensor size.", "qAr": "عدسة الماكرو (Macro) على نسبة 1:1 بتكبر الجسم 3 أضعاف حجم السينسور.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — 1:1 is life-size on the sensor; 3:1 enlarges it 3×.", "eAr": "خطأ — نسبة 1:1 حجم حقيقي، و3:1 هي اللي بتكبر 3 مرات."},
+      {"id": "T28", "unit": "Lenses", "qEn": "Mirror lenses rely on reflection instead of refraction, eliminating chromatic aberration.", "qAr": "العدسات المراوية (Mirror Lenses) بتعتمد على الانعكاس بدل الانكسار وبتمنع الزيغ اللوني.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Reflective optics remove chromatic aberration and keep the body compact.", "eAr": "صح — الانعكاس بيخليها خالية من الزيغ اللوني."},
+      {"id": "T29", "unit": "Lenses", "qEn": "Mirror lenses use a standard mechanical iris diaphragm to adjust exposure.", "qAr": "العدسات المراوية (Mirror Lenses) بتستخدم ديافراجم ميكانيكي عادي لضبط التعريض.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — They lack a diaphragm and use neutral density filters instead.", "eAr": "خطأ — مفيهاش ديافراجم وبتستخدم فلاتر محايدة بدلاً منه."},
+      {"id": "T30", "unit": "Depth of Field", "qEn": "Using a higher f-number (narrower aperture) increases Depth of Field.", "qAr": "استخدام رقم بؤري أعلى (فتحة عدسة أضيق) بيزود عمق الميدان.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Narrower apertures keep more foreground and background details sharp.", "eAr": "صح — كل ما الرقم البؤري يعلى عمق الميدان بيزيد."},
+      {"id": "T31", "unit": "WB", "qEn": "Yellow/warm indoor room light should be balanced using 5600K.", "qAr": "الإضاءة الصفرا الدافية جوه الأوضة بنوازنها على 5600K.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Yellow/warm room light uses 3200K; 5600K is for blue/daylight and HMI.", "eAr": "خطأ — الإضاءة الصفرا الدافية بنوازنها على 3200K."},
+      {"id": "T32", "unit": "WB", "qEn": "Blue daylight and HMI lighting should be balanced using 5600K.", "qAr": "ضوء النهار الأزرق وكشافات HMI بنوازنهم على 5600K.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — 5600K is our course reference value for blue/daylight and HMI.", "eAr": "صح — قيمة 5600K مخصصة لضوء النهار الأزرق وHMI."},
+      {"id": "T33", "unit": "WB", "qEn": "Light leaning toward yellow is described as \"warm,\" while light leaning toward blue is \"cool.\"", "qAr": "الضوء اللي مايل للأصفر بنسميه دافي (Warm)، واللي مايل للأزرق بنسميه بارد (Cool).", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — White represents neutral balance between warm and cool temperatures.", "eAr": "صح — الأصفر دافي، الأزرق بارد، والأبيض هو الاعتدال."},
+      {"id": "T34", "unit": "Lighting", "qEn": "Flash lighting is categorized as a continuous light source alongside LED and HMI.", "qAr": "إضاءة الفلاش (Flash) بتتصنف كإضاءة مستمرة زي الـ LED وHMI.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — Flash is a brief high-power burst for freezing motion, not continuous.", "eAr": "خطأ — الفلاش إضاءة سريعة لتثبيت الحركة، مش مستمرة."},
+      {"id": "T35", "unit": "Lighting", "qEn": "A Gold Reflector passes 70% of light and turns it warm.", "qAr": "العاكس الدهبي (Gold Reflector) بيمرر 70% من الضوء وبيخليه دافي.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Gold is a fill-light tool passing 70% warm light.", "eAr": "صح — بيمرر 70% ضوء وبيحوله دافي."},
+      {"id": "T36", "unit": "Lighting", "qEn": "A White Reflector passes 70% of light and keeps it white.", "qAr": "العاكس الأبيض (White Reflector) بيمرر 70% من الضوء وبيسيبه أبيض.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — A White reflector passes 50% (white); Silver passes 70% (white).", "eAr": "خطأ — العاكس الأبيض بيمرر 50% بس، الفضي هو اللي بيمرر 70%."},
+      {"id": "T37", "unit": "Lighting", "qEn": "A Silver Reflector passes 70% of light and keeps it white.", "qAr": "العاكس الفضي (Silver Reflector) بيمرر 70% من الضوء وبيسيبه أبيض.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Silver reflects 70% neutral white light.", "eAr": "صح — الفضي بيمرر 70% ضوء أبيض."},
+      {"id": "T38", "unit": "Lighting", "qEn": "A Black Reflector passes 30% of light into shadowed areas.", "qAr": "العاكس الأسود (Black Reflector) بيمرر 30% من الضوء لمناطق الظل.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — A Black reflector passes 0% (none) of light.", "eAr": "خطأ — العاكس الأسود بيمرر 0% من الضوء."},
+      {"id": "T39", "unit": "Lighting", "qEn": "A Diffuser is a fill-light tool that widens and spreads light.", "qAr": "المشتت (Diffuser) أداة إضاءة مالئة بتوسع وتنشر الضوء.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 0, "eEn": "True — Diffusers widen and spread light to soften shadows.", "eAr": "صح — المشتت بيوسع وينشر الضوء."},
+      {"id": "T40", "unit": "Lighting", "qEn": "In the standard Three-Point Lighting diagram, the rear light is labeled \"Rim Light.\"", "qAr": "في المخطط القياسي للإضاءة التلاتية (Three-Point Lighting)، الضوء اللي ورا الشخص اسمه Rim Light.", "oEn": ["True", "False"], "oAr": ["صح (صواب)", "خطأ"], "answer": 1, "eEn": "False — It is labeled Backlight; it acts as Rim Light only when positioned higher than the front light.", "eAr": "خطأ — اسمه Backlight، وتأثير Rim Light بيحصل بس لما يتحط أعلى من الأمامي."}
     ];
 
     const QUIZ_META = {
@@ -444,7 +540,7 @@
     const SVGS = {
       goldenGrid: (mode = 'thirds') => {
         if (mode === 'golden') {
-          return `<svg viewBox="0 0 360 222" class="w-full h-auto rounded-xl border border-amber-500/40 bg-slate-900">
+          return `<svg dir="ltr" viewBox="0 0 360 222" class="w-full h-auto rounded-xl border border-amber-500/40 bg-slate-900">
             <rect x="0" y="0" width="360" height="222" fill="#0f172a"/>
             <rect x="0" y="0" width="222" height="222" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2"/>
             <line x1="222" y1="0" x2="222" y2="222" stroke="#f59e0b" stroke-width="2"/>
@@ -453,11 +549,11 @@
             <line x1="222" y1="171" x2="275" y2="171" stroke="#f59e0b" stroke-width="1.2"/>
             <path d="M0,222 A222,222 0 0,1 222,0 A138,138 0 0,1 360,138 A84,84 0 0,1 275,222 A53,53 0 0,1 222,171 A33,33 0 0,1 255,138" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
             <circle cx="255" cy="148" r="5" fill="#f59e0b"/>
-            <text x="16" y="30" fill="#fbbf24" font-family="JetBrains Mono" font-size="13" font-weight="700">A / B ≈ 1.618</text>
-            <text x="16" y="50" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">Golden Spiral</text>
+            <text x="16" y="30" direction="ltr" text-anchor="start" fill="#fbbf24" font-family="JetBrains Mono" font-size="13" font-weight="700">A / B ≈ 1.618</text>
+            <text x="16" y="50" direction="ltr" text-anchor="start" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">Golden Spiral</text>
           </svg>`;
         }
-        return `<svg viewBox="0 0 360 222" class="w-full h-auto rounded-xl border border-cyan-500/40 bg-slate-900">
+        return `<svg dir="ltr" viewBox="0 0 360 222" class="w-full h-auto rounded-xl border border-cyan-500/40 bg-slate-900">
           <rect x="0" y="0" width="360" height="222" fill="#0f172a"/>
           <path d="M0 160 Q90 120 180 148 T360 128 L360 222 L0 222 Z" fill="#1e293b"/>
           <line x1="120" y1="0" x2="120" y2="222" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -467,7 +563,7 @@
           <circle cx="120" cy="74" r="7" fill="#f59e0b"/><circle cx="240" cy="74" r="7" fill="#f59e0b"/>
           <circle cx="120" cy="148" r="7" fill="#f59e0b"/><circle cx="240" cy="148" r="7" fill="#f59e0b"/>
           <circle cx="240" cy="74" r="14" fill="none" stroke="#fbbf24" stroke-width="2"/>
-          <text x="16" y="28" fill="#67e8f9" font-family="JetBrains Mono" font-size="13" font-weight="700">Rule of Thirds (3×3)</text>
+          <text x="16" y="28" direction="ltr" text-anchor="start" fill="#67e8f9" font-family="JetBrains Mono" font-size="13" font-weight="700">Rule of Thirds (3×3)</text>
         </svg>`;
       },
 
@@ -1143,12 +1239,12 @@
                 <button type="button" onclick="app.toggleOpticsSheet('svg')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300">${ar?'ملخص تفاعلي':'Clean Vector Sheet'}</button>
               </div>
             </div>
-            <div id="optics-img-wrap" class="zine-sub p-2 text-center">
+            <div id="optics-img-wrap" class="hidden zine-sub p-2 text-center">
               <img src="IMG-20230123-WA0058.jpg" alt="${ar?'ورقة مسار الأشعة في المرايا والعدسات':'Mirrors and lenses ray-path reference sheet'}"
                 class="w-full max-w-2xl h-auto mx-auto rounded-lg border border-gray-300 dark:border-slate-700"
                 onerror="app.toggleOpticsSheet('svg', true)" />
             </div>
-            <div id="optics-svg-wrap" class="hidden">
+            <div id="optics-svg-wrap">
               ${SVGS.opticsReferenceSVG(ar)}
             </div>
           </div>`
@@ -1201,13 +1297,13 @@
         id:'c6s5', ch:6, lab:false,
         titleAr:'أنواع العدسات الأساسية', titleEn:'Core Lens Categories',
         html:(ar)=>`
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-cyan-500">Wide-Angle</h4><div class="font-num font-bold">16–35mm (main: 16mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، زاوية رؤية واسعة وبتزود عمق الميدان. للمناظر الطبيعية والمباني.':'Static, wide FOV, deep DoF. Landscapes & architecture.'}</p></div>
-            <div class="zine-sub p-3.5 space-y-1 border-emerald-500/40"><h4 class="font-bold text-sm text-emerald-500">Normal Lens</h4><div class="font-num font-bold">43mm (24×36 mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'مساوية لوتر الإطار 24×36 مم بمنظور قريب للعين البشرية.':'Matches frame diagonal on 24×36 mm full-frame.'}</p></div>
             <div class="zine-sub p-3.5 space-y-1 border-amber-500/40"><h4 class="font-bold text-sm text-amber-500">Telephoto</h4><div class="font-num font-bold">50–200mm (main: 50mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، بتضغط المسافة وتقلل عمق الميدان. للبورتريه والرياضة. (50mm = تيليفوتو!).':'Static, compresses distance, shallow DoF. (50mm is telephoto!).'}</p></div>
             <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-violet-500">Zoom (All-in-One)</h4><div class="font-num font-bold">18–55mm</div><p class="text-gray-700 dark:text-gray-300">${ar?'متغيرة البعد البؤري (مش ثابتة)، بتجمع 18mm وايد + 35mm برايم + 50mm تيليفوتو في عدسة واحدة.':'Non-static slider spanning 18mm wide, 35mm prime & 50mm telephoto.'}</p></div>
-            <div class="zine-sub p-3.5 space-y-1 sm:col-span-2"><h4 class="font-bold text-sm text-rose-500">Prime Lenses</h4><div class="font-num font-bold">16–100mm (main: 35mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'بدون زوم بس أعلى جودة بصرية! معظمها <strong>مبيدعمش الأوتوفوكس</strong> فبنحتاج مساعد اسمه <strong>Focus Puller</strong> يظبط الفوكس يدوياً.':'No zoom, top optical sharpness! No autofocus — requires a <strong>Focus Puller</strong>.'}</p></div>
-          </div>`
+            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-rose-500">Prime Lenses</h4><div class="font-num font-bold">16–100mm (main: 35mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'بدون زوم بس أعلى جودة بصرية! معظمها <strong>مبيدعمش الأوتوفوكس</strong> فبنحتاج مساعد اسمه <strong>Focus Puller</strong> يظبط الفوكس يدوياً.':'No zoom, top optical sharpness! No autofocus — requires a <strong>Focus Puller</strong>.'}</p></div>
+          </div>
+          <div class="zine-sub p-2.5 mt-2.5 text-[11px] text-center text-gray-600 dark:text-gray-300">${ar?'ملاحظة: مفهوم <strong>العدسة القياسية (Normal Lens = 43mm)</strong> مرتبط بقانون الوتر في الشريحة السابقة مش كصف مستقل في جدول أنواع العدسات.':'Note: <strong>Normal Lens (43mm)</strong> is kept strictly as a concept tied to the Law of Diagonal on the previous slide, not inside this Lens Types grid.'}</div>`
       },
       {
         id:'c6s6', ch:6, lab:false,
@@ -2863,8 +2959,498 @@
       }
     };
 
+    
+    /* =========================================================================
+       9. DEV QUESTION EDITOR (LocalStorage Overrides + Export HTML / JSON)
+       ========================================================================= */
+    const DEV_STORE_KEY = 'photo_exam_q_overrides_v1';
+    const DEV_UNLOCK_KEY = 'photo_exam_dev_unlocked_v1';
+    const DEV_PW_HASH = '72059e4ae63a5e1fd696c8817d6ec88d89f9c9bb05ba8cc90a99a35654516986';
+
+    const devEditor = {
+      section: 'boss',
+      unlocked: false,
+      selectedId: null,
+      overrides: {}, // { version: 1, edits: { [id]: obj }, added: { boss:[], monster:[], tf:[] }, deleted: [] }
+      originals: {
+        boss: JSON.parse(JSON.stringify(BOSS_QS)),
+        monster: JSON.parse(JSON.stringify(MONSTER_QS)),
+        tf: JSON.parse(JSON.stringify(TF_QS))
+      },
+
+      init() {
+        try {
+          const raw = localStorage.getItem(DEV_STORE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            this.overrides = {
+              edits: p.edits || {},
+              added: { boss: (p.added && p.added.boss) || [], monster: (p.added && p.added.monster) || [], tf: (p.added && p.added.tf) || [] },
+              deleted: Array.isArray(p.deleted) ? p.deleted : []
+            };
+          } else {
+            this.overrides = { edits: {}, added: { boss:[], monster:[], tf:[] }, deleted: [] };
+          }
+        } catch (e) {
+          this.overrides = { edits: {}, added: { boss:[], monster:[], tf:[] }, deleted: [] };
+        }
+        try { this.unlocked = sessionStorage.getItem(DEV_UNLOCK_KEY) === '1'; } catch (e) { this.unlocked = false; }
+        this.applyOverridesToRuntime();
+        this.updateBadge();
+        this.updateLockIcon();
+        document.getElementById('dev-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'dev-modal') this.close();
+        });
+        const lockModal = document.getElementById('dev-lock-modal');
+        if (lockModal) {
+          lockModal.addEventListener('click', (e) => {
+            if (e.target.id === 'dev-lock-modal') this.closeLock();
+          });
+        }
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (lockModal && !lockModal.classList.contains('hidden')) this.closeLock();
+            else if (!document.getElementById('dev-modal').classList.contains('hidden')) this.close();
+          }
+        });
+      },
+
+      saveStore() {
+        try { localStorage.setItem(DEV_STORE_KEY, JSON.stringify(this.overrides)); } catch (e) {}
+        this.applyOverridesToRuntime();
+        this.updateBadge();
+      },
+
+      applyOverridesToRuntime() {
+        const delSet = new Set(this.overrides.deleted || []);
+        const mapArr = (arr, sec) => {
+          const base = JSON.parse(JSON.stringify(this.originals[sec]));
+          const added = JSON.parse(JSON.stringify(this.overrides.added[sec] || []));
+          const merged = [...base, ...added]
+            .filter(q => !delSet.has(q.id))
+            .map(q => this.overrides.edits[q.id] ? JSON.parse(JSON.stringify(this.overrides.edits[q.id])) : q);
+          arr.length = 0;
+          merged.forEach(q => arr.push(q));
+        };
+        mapArr(BOSS_QS, 'boss');
+        mapArr(MONSTER_QS, 'monster');
+        mapArr(TF_QS, 'tf');
+      },
+
+      updateBadge() {
+        const count = Object.keys(this.overrides.edits).length
+          + this.overrides.added.boss.length
+          + this.overrides.added.monster.length
+          + this.overrides.added.tf.length
+          + this.overrides.deleted.length;
+        const badge = document.getElementById('dev-badge-count');
+        if (!badge) return;
+        if (count > 0) {
+          badge.textContent = count;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      },
+
+      getList(sec) {
+        return QUIZ_META[sec].data;
+      },
+
+      updateLockIcon() {
+        const l = document.getElementById('dev-float-lock');
+        const p = document.getElementById('dev-float-pen');
+        const btn = document.getElementById('btn-dev-float');
+        if (l && p) {
+          l.classList.toggle('hidden', this.unlocked);
+          p.classList.toggle('hidden', !this.unlocked);
+        }
+        if (btn) btn.title = this.unlocked ? 'Dev Question Editor (Unlocked)' : 'Dev Question Editor (Locked)';
+      },
+
+      openLock() {
+        const m = document.getElementById('dev-lock-modal');
+        const inp = document.getElementById('dev-lock-input');
+        const err = document.getElementById('dev-lock-error');
+        if (err) err.classList.add('hidden');
+        if (inp) inp.value = '';
+        if (m) m.classList.remove('hidden');
+        setTimeout(() => { if (inp) inp.focus(); }, 40);
+      },
+
+      closeLock() {
+        const m = document.getElementById('dev-lock-modal');
+        if (m) m.classList.add('hidden');
+      },
+
+      async submitPassword(ev) {
+        if (ev) ev.preventDefault();
+        const inp = document.getElementById('dev-lock-input');
+        const err = document.getElementById('dev-lock-error');
+        const val = (inp ? inp.value : '').trim();
+        let ok = false;
+        try {
+          if (window.crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            ok = (hex === DEV_PW_HASH);
+          } else {
+            ok = (btoa(val) === 'bGlnaHRpbmc=');
+          }
+        } catch (e) {
+          ok = (btoa(val) === 'bGlnaHRpbmc=');
+        }
+        if (ok) {
+          this.unlocked = true;
+          try { sessionStorage.setItem(DEV_UNLOCK_KEY, '1'); } catch (e) {}
+          this.updateLockIcon();
+          this.closeLock();
+          this.open();
+        } else {
+          if (err) err.classList.remove('hidden');
+          if (inp) { inp.focus(); inp.select(); }
+        }
+      },
+
+      lock() {
+        this.unlocked = false;
+        try { sessionStorage.removeItem(DEV_UNLOCK_KEY); } catch (e) {}
+        this.updateLockIcon();
+        this.close();
+        app.showToast('Dev Editor locked');
+      },
+
+      open() {
+        if (!this.unlocked) {
+          this.openLock();
+          return;
+        }
+        if (app.view === 'quiz' && app.activeQuiz) {
+          this.section = app.activeQuiz;
+          const run = app.getActiveRun();
+          const curId = run && run.order ? run.order[run.currentIdx] : null;
+          if (curId) this.selectedId = curId;
+        }
+        const list = this.getList(this.section);
+        if (!this.selectedId || !list.some(q => q.id === this.selectedId)) {
+          this.selectedId = list.length ? list[0].id : null;
+        }
+        document.getElementById('dev-modal').classList.remove('hidden');
+        this.renderSecTabs();
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+      },
+
+      close() {
+        document.getElementById('dev-modal').classList.add('hidden');
+        app.render(); // Refresh live counts/text immediately
+      },
+
+      setSection(sec) {
+        this.section = sec;
+        const list = this.getList(sec);
+        this.selectedId = list.length ? list[0].id : null;
+        this.renderSecTabs();
+        this.renderList();
+        this.renderForm();
+      },
+
+      renderSecTabs() {
+        document.querySelectorAll('#dev-sec-tabs button').forEach(btn => {
+          const active = btn.dataset.sec === this.section;
+          btn.className = 'flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition ' + (
+            active
+              ? 'bg-amber-500 text-slate-950 border-amber-400'
+              : 'bg-gray-100 dark:bg-slate-800 border-gray-300 dark:border-slate-700 text-gray-700 dark:text-gray-300 hover:border-amber-500'
+          );
+        });
+      },
+
+      renderStats() {
+        const el = document.getElementById('dev-stats');
+        if (!el) return;
+        el.textContent = `Boss: ${BOSS_QS.length} | Monster: ${MONSTER_QS.length} | T/F: ${TF_QS.length} | Modified: ${Object.keys(this.overrides.edits).length}`;
+      },
+
+      renderList() {
+        const box = document.getElementById('dev-list');
+        if (!box) return;
+        const q = (document.getElementById('dev-search').value || '').trim().toLowerCase();
+        const list = this.getList(this.section).filter(item => {
+          if (!q) return true;
+          return `${item.id} ${item.unit} ${item.qEn} ${item.qAr}`.toLowerCase().includes(q);
+        });
+        if (!list.length) {
+          box.innerHTML = `<div class="text-center py-6 text-xs text-gray-500">No matches</div>`;
+          return;
+        }
+        box.innerHTML = list.map(item => {
+          const active = item.id === this.selectedId;
+          const edited = !!this.overrides.edits[item.id];
+          return `<button type="button" onclick="devEditor.select('${item.id}')"
+            class="w-full text-left p-2 rounded-lg border text-xs transition ${active ? 'bg-amber-500/20 border-amber-500 text-gray-900 dark:text-white' : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 hover:border-amber-500/50 text-gray-700 dark:text-gray-300'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono font-bold text-[11px]">${escapeHtml(item.id)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 truncate max-w-[95px]">${escapeHtml(item.unit)}</span>
+            </div>
+            <div class="mt-0.5 text-[11px] truncate opacity-85">${edited ? '● ' : ''}${escapeHtml(item.qEn)}</div>
+          </button>`;
+        }).join('');
+      },
+
+      select(id) {
+        this.selectedId = id;
+        this.renderList();
+        this.renderForm();
+      },
+
+      renderForm() {
+        const box = document.getElementById('dev-form');
+        if (!box) return;
+        const item = this.getList(this.section).find(q => q.id === this.selectedId);
+        if (!item) {
+          box.innerHTML = `<div class="text-center py-12 text-sm text-gray-500">Select a question or click "+ New Q".</div>`;
+          return;
+        }
+        const isTF = this.section === 'tf';
+        const unitOpts = UNIT_ORDER.map(u => `<option value="${u}" ${item.unit===u?'selected':''}>${u}</option>`).join('');
+        const choicesHtml = item.oEn.map((_, i) => `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border ${item.answer===i?'border-emerald-500/80 ring-1 ring-emerald-500/30':'border-gray-200 dark:border-slate-700'}">
+            <div class="sm:col-span-2 flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input type="radio" name="dev-ans" value="${i}" ${item.answer===i?'checked':''} class="accent-emerald-500" />
+                <span class="${item.answer===i?'text-emerald-500':'text-gray-500'}">Option ${i} ${item.answer===i?'(CORRECT)':''}</span>
+              </label>
+            </div>
+            <input type="text" data-oen="${i}" value="${escapeHtml(item.oEn[i] || '')}" placeholder="English option"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white" />
+            <input type="text" dir="rtl" data-oar="${i}" value="${escapeHtml(item.oAr[i] || '')}" placeholder="الاختيار بالعربي"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white font-ar" />
+          </div>
+        `).join('');
+
+        const isEdited = !!this.overrides.edits[item.id];
+        const isAdded = (this.overrides.added[this.section] || []).some(q => q.id === item.id);
+
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-slate-700/70">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-sm font-black text-amber-500">${escapeHtml(item.id)}</span>
+              ${isAdded ? '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">CUSTOM</span>' : (isEdited ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">EDITED</span>' : '')}
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-bold text-gray-500">Unit:</label>
+              <select id="dev-unit" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs font-bold">${unitOpts}</select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-500 mb-1">Question (EN)</label>
+              <textarea id="dev-qen" rows="2" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white">${escapeHtml(item.qEn)}</textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-500 mb-1">السؤال (AR)</label>
+              <textarea id="dev-qar" dir="rtl" rows="2" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white font-ar">${escapeHtml(item.qAr)}</textarea>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold text-gray-500">${isTF ? 'Choices (True / False — keep unshuffled)' : 'Choices (select the correct radio button)'}</div>
+            ${choicesHtml}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-500 mb-1">Explanation (EN)</label>
+              <textarea id="dev-een" rows="2" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white">${escapeHtml(item.eEn)}</textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-500 mb-1">الشرح (AR)</label>
+              <textarea id="dev-ear" dir="rtl" rows="2" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-xs text-gray-900 dark:text-white font-ar">${escapeHtml(item.eAr)}</textarea>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-slate-700/70">
+            <div class="flex gap-2">
+              <button type="button" onclick="devEditor.saveCurrent()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">Save Changes</button>
+              ${isEdited && !isAdded ? `<button type="button" onclick="devEditor.revertCurrent()" class="px-3 py-2 rounded-xl border border-gray-300 dark:border-slate-600 text-xs font-bold hover:border-amber-500">Revert to Default</button>` : ''}
+            </div>
+            <button type="button" onclick="devEditor.deleteCurrent()" class="px-3 py-2 rounded-xl border border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Delete Q</button>
+          </div>
+        `;
+      },
+
+      saveCurrent() {
+        const id = this.selectedId;
+        if (!id) return;
+        const unit = document.getElementById('dev-unit').value;
+        const qEn = document.getElementById('dev-qen').value.trim();
+        const qAr = document.getElementById('dev-qar').value.trim();
+        const eEn = document.getElementById('dev-een').value.trim();
+        const eAr = document.getElementById('dev-ear').value.trim();
+        const oEn = [...document.querySelectorAll('[data-oen]')].map(el => el.value.trim());
+        const oAr = [...document.querySelectorAll('[data-oar]')].map(el => el.value.trim());
+        const checked = document.querySelector('input[name="dev-ans"]:checked');
+        const answer = checked ? Number(checked.value) : 0;
+
+        const updated = { id, unit, qEn, qAr, oEn, oAr, answer, eEn, eAr };
+        const addedIdx = (this.overrides.added[this.section] || []).findIndex(q => q.id === id);
+        if (addedIdx >= 0) {
+          this.overrides.added[this.section][addedIdx] = updated;
+        } else {
+          this.overrides.edits[id] = updated;
+        }
+        this.saveStore();
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+        app.showToast(`Saved ${id}!`);
+      },
+
+      addQuestion() {
+        const prefix = this.section === 'boss' ? 'B' : (this.section === 'monster' ? 'M' : 'T');
+        const allIds = this.getList(this.section).map(q => q.id);
+        let n = allIds.length + 1;
+        while (allIds.includes(`${prefix}${String(n).padStart(2,'0')}`)) n++;
+        const newId = `${prefix}${String(n).padStart(2,'0')}`;
+        const isTF = this.section === 'tf';
+        const newQ = {
+          id: newId,
+          unit: 'History',
+          qEn: 'New question text (EN)',
+          qAr: 'نص السؤال الجديد (عربي)',
+          oEn: isTF ? ['True', 'False'] : ['Option A', 'Option B', 'Option C', 'Option D'],
+          oAr: isTF ? ['صح (صواب)', 'خطأ'] : ['اختيار أ', 'اختيار ب', 'اختيار ج', 'اختيار د'],
+          answer: 0,
+          eEn: 'Explanation in English.',
+          eAr: 'الشرح بالعربي.'
+        };
+        this.overrides.added[this.section].push(newQ);
+        this.saveStore();
+        this.selectedId = newId;
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+        app.showToast(`Added ${newId}!`);
+      },
+
+      revertCurrent() {
+        const id = this.selectedId;
+        if (!id) return;
+        delete this.overrides.edits[id];
+        this.saveStore();
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+        app.showToast(`Reverted ${id}`);
+      },
+
+      deleteCurrent() {
+        const id = this.selectedId;
+        if (!id) return;
+        const addedIdx = (this.overrides.added[this.section] || []).findIndex(q => q.id === id);
+        if (addedIdx >= 0) {
+          this.overrides.added[this.section].splice(addedIdx, 1);
+        } else {
+          if (!this.overrides.deleted.includes(id)) this.overrides.deleted.push(id);
+          delete this.overrides.edits[id];
+        }
+        this.saveStore();
+        const list = this.getList(this.section);
+        this.selectedId = list.length ? list[0].id : null;
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+        app.showToast(`Deleted ${id}`);
+      },
+
+      resetAllOverrides() {
+        this.overrides = { edits: {}, added: { boss:[], monster:[], tf:[] }, deleted: [] };
+        this.saveStore();
+        const list = this.getList(this.section);
+        this.selectedId = list.length ? list[0].id : null;
+        this.renderList();
+        this.renderForm();
+        this.renderStats();
+        app.showToast('All custom edits cleared!');
+      },
+
+      exportJSON() {
+        const payload = { BOSS_QS, MONSTER_QS, TF_QS };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'photography_questions_edited.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        app.showToast('Exported JSON!');
+      },
+
+      importJSON(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.BOSS_QS) && Array.isArray(data.MONSTER_QS) && Array.isArray(data.TF_QS)) {
+              // Store as full overrides against originals
+              this.overrides = { edits: {}, added: { boss:[], monster:[], tf:[] }, deleted: [] };
+              const applySec = (incoming, sec) => {
+                const origIds = new Set(this.originals[sec].map(q => q.id));
+                const inIds = new Set(incoming.map(q => q.id));
+                this.originals[sec].forEach(o => { if (!inIds.has(o.id)) this.overrides.deleted.push(o.id); });
+                incoming.forEach(q => {
+                  if (origIds.has(q.id)) this.overrides.edits[q.id] = q;
+                  else this.overrides.added[sec].push(q);
+                });
+              };
+              applySec(data.BOSS_QS, 'boss');
+              applySec(data.MONSTER_QS, 'monster');
+              applySec(data.TF_QS, 'tf');
+              this.saveStore();
+              const list = this.getList(this.section);
+              this.selectedId = list.length ? list[0].id : null;
+              this.renderList();
+              this.renderForm();
+              this.renderStats();
+              app.showToast('Imported JSON!');
+            } else {
+              app.showToast('Invalid JSON format');
+            }
+          } catch (e) {
+            app.showToast('Could not read JSON file');
+          }
+          ev.target.value = '';
+        };
+        reader.readAsText(file);
+      },
+
+      exportHTML() {
+        // Clone current document HTML and bake the current question arrays right into the source
+        let docStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const fmtArr = (arr) => '[\n' + arr.map(q => '      ' + JSON.stringify(q)).join(',\n') + '\n    ]';
+        docStr = docStr.replace(/const MONSTER_QS = \[[\s\S]*?\n    \];/, () => 'const MONSTER_QS = ' + fmtArr(MONSTER_QS) + ';');
+        docStr = docStr.replace(/const BOSS_QS = \[[\s\S]*?\n    \];/, () => 'const BOSS_QS = ' + fmtArr(BOSS_QS) + ';');
+        docStr = docStr.replace(/const TF_QS = \[[\s\S]*?\n    \];/, () => 'const TF_QS = ' + fmtArr(TF_QS) + ';');
+        // Also clear baked-modal hidden state just in case
+        docStr = docStr.replace('id="dev-modal" class="', 'id="dev-modal" class="hidden ');
+        docStr = docStr.replace('id="dev-lock-modal" class="', 'id="dev-lock-modal" class="hidden ');
+        docStr = docStr.replace('hidden hidden ', 'hidden ');
+        const blob = new Blob([docStr], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'photography_exam_prep_app_bilingual_ar_en.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        app.showToast('Downloaded standalone HTML!');
+      }
+    };
+
     window.addEventListener('DOMContentLoaded', () => {
-      try { app.init(); } catch (e) { console.error(e); }
+      try { devEditor.init(); app.init(); } catch (e) { console.error(e); }
     });
   </script>
 </body>
