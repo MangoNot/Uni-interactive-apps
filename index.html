@@ -279,7 +279,7 @@
     </div>
   </div>
 
-  <!-- Header-Only Search / Cheat-Sheet Modal (NO Loop Lighting, NO optics jpg!) -->
+  <!-- Header-Only Search / Cheat-Sheet Modal (Includes Loop Lighting) -->
   <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div id="cheatsheet-panel" class="deck-card modal-pop w-full max-w-4xl max-h-[90vh] rounded-2xl flex flex-col overflow-hidden">
       <!-- Modal Top -->
@@ -408,7 +408,7 @@
 
   <script>
     /* =========================================================================
-       1. CONSTANTS, UNIT METADATA & 130-QUESTION BANK
+       1. CONSTANTS, UNIT METADATA & 136-QUESTION BANK
        ========================================================================= */
     const STORAGE_KEY = 'photo_exam_v1';
 
@@ -426,7 +426,7 @@
 
     const UNIT_ORDER = ['History','Composition','Shots & Angles','Cameras','Exposure','Lenses','Depth of Field','WB','Lighting'];
 
-    // Section 1 — Monster Quiz: 68 MCQs (M01–M68)
+    // Section 1 — Monster Quiz: 72 MCQs (M01–M72)
     const MONSTER_QS = [
       {"id": "M01", "unit": "History", "qEn": "What does the Greek-origin word \"Photography\" literally mean?", "qAr": "ما المعنى الحرفي لكلمة \"فوتوغرافيا (Photography)\" ذات الأصل الإغريقي؟", "oEn": ["Drawing with shadows", "Writing with light", "Printing with silver", "Recording in motion"], "oAr": ["الرسم بالظلال", "الكتابة بالضوء", "الطباعة بالفضة", "التسجيل بالحركة"], "answer": 1, "eEn": "\"Photo\" means light and \"Graph\" means writing, so photography means writing with light.", "eAr": "تعني كلمة \"Photo\" الضوء، وكلمة \"Graph\" الكتابة، وبذلك تعني الفوتوغرافيا حرفياً الكتابة بالضوء."},
       {"id": "M02", "unit": "History", "qEn": "Who first suggested the term \"Photography\" in February 1839?", "qAr": "مَن أوّل مَن اقترح مصطلح \"فوتوغرافيا (Photography)\" في فبراير 1839؟", "oEn": ["Louis Daguerre", "William Henry Fox Talbot", "John Herschel", "George Eastman"], "oAr": ["لويس داجير (Louis Daguerre)", "وليام هنري فوكس تالبوت (William Henry Fox Talbot)", "جون هيرشل (John Herschel)", "جورج إيستمان (George Eastman)"], "answer": 2, "eEn": "John Herschel first proposed the name \"Photography\" in February 1839.", "eAr": "يُعدّ جون هيرشل (John Herschel) أوّل مَن اقترح تسمية \"Photography\" في فبراير عام 1839."},
@@ -495,7 +495,11 @@
       {"id": "M65", "unit": "Ch 2: History", "qEn": "What key limitation distinguished Louis Daguerre's Daguerotype from William Henry Fox Talbot's Positive/Negative process?", "qAr": "ما الفرق الجوهري الذي ميّز صورة Daguerotype عن نظام Positive / Negative الذي ابتكره تالبوت؟", "oEn": ["Daguerotype produced a unique direct-positive plate that could not be duplicated", "Daguerotype could only photograph landscapes outdoors", "Talbot's system required mercury vapor for development", "Talbot's system produced digital files on silicon sensors"], "oAr": ["Daguerotype كانت صورة موجبة مباشرة وفريدة لا يمكن طبع عدة نسخ منها", "Daguerotype كانت تصور المناظر الطبيعية فقط", "نظام تالبوت احتاج إلى بخار الزئبق لإظهار الصورة", "نظام تالبوت أنتج ملفات رقمية على شرائح سيليكون"], "answer": 0, "eEn": "A Daguerotype is a one-of-a-kind direct positive on silvered copper, whereas Talbot's Positive/Negative paper process enabled producing multiple copies.", "eAr": "كانت الداجيروتايب صورة موجبة مباشرة وفريدة على لوح نحاس مطلي بالفضة، بينما سمح نظام تالبوت (Positive / Negative) بإنتاج أكثر من نسخة."},
       {"id": "M66", "unit": "Ch 3: Shots & Angles", "qEn": "Why is the Medium Shot (MS) especially useful for dialogue scenes?", "qAr": "لماذا تُعد اللقطة المتوسطة (Medium Shot) مناسبة بشكل خاص لمشاهد الحوار؟", "oEn": ["It shows only the pupil of the eye", "It frames the body to the waist, balancing facial expression with hand movement", "It hides the actor completely behind the background", "It always forces a steep high-angle perspective"], "oAr": ["لأنها تُظهر حدقة العين فقط", "لأنها تؤطر الجسم حتى الخصر فتوازن بين تعبيرات الوجه وحركة اليدين", "لأنها تخفي الممثل تماماً في الخلفية", "لأنها تفرض دائماً زاوية تصوير مرتفعة"], "answer": 1, "eEn": "The Medium Shot frames a subject from the waist up, capturing both facial expressions and hand gestures naturally for conversations.", "eAr": "تُظهر اللقطة المتوسطة الجسم حتى منطقة الخصر، فتجمع بتوازن بين تعبيرات الوجه وحركة اليدين مما يجعلها مثالية للحوار."},
       {"id": "M67", "unit": "Ch 4: Cameras", "qEn": "Aside from field of view, which image characteristic is directly affected by the camera's sensor size?", "qAr": "إلى جانب مجال الرؤية، أي خاصية في الصورة تتأثر مباشرة بمقاس حساس الكاميرا (Sensor Size)؟", "oEn": ["Low-light performance", "The material of the tripod head", "The color of the SD card casing", "The chemical formula of magnesium fluoride"], "oAr": ["الأداء في الإضاءة المنخفضة", "خامة رأس الحامل الثلاثي", "لون غلاف بطاقة الذاكرة SD", "الصيغة الكيميائية لفلوريد الماغنسيوم"], "answer": 0, "eEn": "Larger sensors (like Full Frame vs. smaller APS-C/MFT) capture more light per pixel/area, directly improving low-light performance.", "eAr": "يؤثر مقاس الحساس (Full Frame مقارنة بـ APS-C وMFT) بشكل مباشر في كمية الضوء المستقبَلة وجودة الأداء في الإضاءة المنخفضة."},
-      {"id": "M68", "unit": "Ch 6: Lenses & DoF", "qEn": "Approximately how many optical glass/plastic elements typically make up a modern camera lens?", "qAr": "كم يبلغ تقريباً عدد العناصر البصرية (العدسات الداخلية) التي تتكون منها عدسة الكاميرا؟", "oEn": ["Exactly 1 single convex piece", "Between 4 and 10 elements (sometimes up to 11)", "Between 25 and 40 elements", "More than 100 elements"], "oAr": ["عدسة محدبة واحدة فقط", "من 4 إلى 10 عناصر (وأحياناً حتى 11)", "من 25 إلى 40 عنصراً", "أكثر من 100 عنصر"], "answer": 1, "eEn": "Camera lenses combine 4–10 convex and concave elements (occasionally up to 11) made of optical glass, plastic, or Fluorite to refract light accurately.", "eAr": "تتكون عدسة الكاميرا عادةً من 4 إلى 10 عدسات محدبة ومقعرة (وأحياناً حتى 11) من الزجاج البصري أو البلاستيك أو الفلوريت لتوجيه الضوء بدقة."}
+      {"id": "M68", "unit": "Ch 6: Lenses & DoF", "qEn": "Approximately how many optical glass/plastic elements typically make up a modern camera lens?", "qAr": "كم يبلغ تقريباً عدد العناصر البصرية (العدسات الداخلية) التي تتكون منها عدسة الكاميرا؟", "oEn": ["Exactly 1 single convex piece", "Between 4 and 10 elements (sometimes up to 11)", "Between 25 and 40 elements", "More than 100 elements"], "oAr": ["عدسة محدبة واحدة فقط", "من 4 إلى 10 عناصر (وأحياناً حتى 11)", "من 25 إلى 40 عنصراً", "أكثر من 100 عنصر"], "answer": 1, "eEn": "Camera lenses combine 4–10 convex and concave elements (occasionally up to 11) made of optical glass, plastic, or Fluorite to refract light accurately.", "eAr": "تتكون عدسة الكاميرا عادةً من 4 إلى 10 عدسات محدبة ومقعرة (وأحياناً حتى 11) من الزجاج البصري أو البلاستيك أو الفلوريت لتوجيه الضوء بدقة."},
+      {"id": "M69", "unit": "Ch 9: Portrait & Studio", "qEn": "How does Loop Lighting differ from Rembrandt Lighting on the shadowed side of the face?", "qAr": "كيف تختلف إضاءة اللوب (Loop Lighting) عن إضاءة رامبرانت (Rembrandt) على جانب الوجه المظلم؟", "oEn": ["Loop casts a small shadow beside the nose that does NOT touch the cheek shadow", "Loop splits the face exactly 50/50 into pure light and pure shadow", "Loop places the key light directly behind the subject's head", "Loop eliminates all shadows under the nose completely"], "oAr": ["تصنع Loop ظلاً صغيراً بجانب الأنف لا يتصل بظل الخد", "تقسم Loop الوجه بالتساوي 50/50 بين الضوء والظل", "تضع Loop الضوء الرئيسي خلف رأس الشخص مباشرة", "تزيل Loop جميع الظلال تحت الأنف تماماً"], "answer": 0, "eEn": "Loop Lighting angles the key light ~30–45° to create a small nose shadow that stays separate from the cheek shadow — unlike Rembrandt, where both connect to form a triangle of light.", "eAr": "توضع إضاءة Loop بزاوية ~30–45° فتصنع ظلاً صغيراً بجانب الأنف لا يتصل بظل الخد، بعكس Rembrandt التي يتصل فيها الظلان لتكوين مثلث الضوء."},
+      {"id": "M70", "unit": "Ch 4: Cameras", "qEn": "Which storage media cards are commonly used in modern digital cameras?", "qAr": "أي من وسائط التخزين التالية يُستخدم لحفظ الصور والفيديو في الكاميرات الرقمية الحديثة؟", "oEn": ["SD, CFexpress, and XQD cards", "120mm Medium Format roll film", "Silvered copper Daguerotype plates", "Glass Autochrome starch plates"], "oAr": ["كروت الذاكرة SD وCFexpress وXQD", "فيلم 120mm (Medium Format)", "ألواح نحاس الداجيروتايب المطلية بالفضة", "ألواح نشا الأوتوكروم الزجاجية"], "answer": 0, "eEn": "Digital cameras record photos and video onto solid-state memory cards such as SD, CFexpress, and XQD.", "eAr": "تحفظ الكاميرات الرقمية الصور والفيديو على كروت الذاكرة مثل SD وCFexpress وXQD."},
+      {"id": "M71", "unit": "Ch 5: Exposure", "qEn": "On a camera's exposure Histogram, where is the curve shifted for an Underexposed (too dark) image?", "qAr": "في المدرج التكراري (Histogram)، إلى أي جانب ينحاز المنحنى عند وجود تعريض ناقص (صورة داكنة)؟", "oEn": ["Bunched toward the left (dark/shadows side)", "Centered smoothly in the middle", "Bunched toward the right (bright/highlights side)", "Completely flat across the top edge"], "oAr": ["يتجمع نحو اليسار (جانب الظلال والداكن)", "يتمركز بتوازن في المنتصف", "يتجمع نحو اليمين (جانب الإضاءة العالية)", "يصبح خطاً مستقيماً عند الحافة العليا"], "answer": 0, "eEn": "A histogram skewed left indicates dark/underexposed tones; centered shows balanced exposure; skewed right indicates overexposed highlights.", "eAr": "انحياز المدرج التكراري لليسار يدل على تعريض ناقص (صورة داكنة)، والمنتصف على تعريض صحيح، واليمين على تعريض زائد."},
+      {"id": "M72", "unit": "Ch 2: History", "qEn": "Which camera body did the pioneering 1991 Kodak DCS digital camera use as its base?", "qAr": "على هيكل أي كاميرا بُنيت كاميرا كوداك الرقمية الرائدة Kodak DCS عام 1991؟", "oEn": ["Nikon F3", "Canon AL-1", "Rolleiflex TLR", "Matonox Night-Camera"], "oAr": ["Nikon F3", "Canon AL-1", "Rolleiflex TLR", "Matonox Night-Camera"], "answer": 0, "eEn": "The 1991 Kodak DCS was built around a Nikon F3 body.", "eAr": "بُنيت كاميرا Kodak DCS عام 1991 على هيكل كاميرا Nikon F3."}
     ];
 
     // Section 2 — Boss Rush Quiz: 16 High-Yield MCQs (B01–B16)
@@ -518,7 +522,7 @@
       {"id": "B16", "unit": "Lighting", "qEn": "Which rule from sunlight governs artificial lighting setups?", "qAr": "ما القاعدة المستمدّة من ضوء الشمس والتي تُطبَّق في إعدادات الإضاءة الصناعية؟", "oEn": ["Multiple key lights per subject", "One key light, one shadow", "Low-angle key light by default", "Equal power for all lights"], "oAr": ["أكثر من Key Light لكل جسم", "مصدر إضاءة رئيسي واحد وظل واحد", "وضع Key Light من الأسفل كقاعدة عامة", "قوة متساوية لجميع الكشافات"], "answer": 1, "eEn": "Sunlight comes from one primary source above, so artificial setups aim for one dominant key direction and one shadow per object.", "eAr": "تُعدّ الشمس مصدراً رئيسياً واحداً من الأعلى يُنتج ظلاً واحداً لكل جسم، لذا تُحاكى القاعدة نفسها في إعدادات الإضاءة الصناعية."}
     ];
 
-    // Section 3 — True / False Quiz: 46 Questions (T01–T46, 24 True / 22 False — NEVER shuffled!)
+    // Section 3 — True / False Quiz: 48 Questions (T01–T48, 26 True / 22 False — NEVER shuffled!)
     const TF_QS = [
       {"id": "T01", "unit": "History", "qEn": "Camera Obscura is considered the first camera (\"first dark camera\") in history.", "qAr": "تُعدّ الكاميرا أوبسكيورا (Camera Obscura) أول كاميرا (\"أول كاميرا مظلمة\") في التاريخ.", "oEn": ["True", "False"], "oAr": ["صواب", "خطأ"], "answer": 0, "eEn": "True — Ibn al-Haytham used the pinhole dark room practically as the first dark camera.", "eAr": "صواب — استخدم ابن الهيثم الغرفة المظلمة ذات الثقب عملياً بوصفها أول كاميرا مظلمة."},
       {"id": "T02", "unit": "History", "qEn": "Louis Daguerre's Daguerotype process hit the commercial market in 1835.", "qAr": "طُرحت عملية الداجيروتايب (Daguerotype) للويس داجير (Louis Daguerre) في الأسواق التجارية عام 1835.", "oEn": ["True", "False"], "oAr": ["صواب", "خطأ"], "answer": 1, "eEn": "False — Daguerotype hit the market in 1837; 1835 was Talbot's positive/negative window print.", "eAr": "خطأ — طُرحت عملية الداجيروتايب (Daguerotype) في الأسواق عام 1837، أما عام 1835 فشهد طبعة تالبوت الإيجابية/السلبية للنافذة."},
@@ -565,7 +569,9 @@
       {"id": "T43", "unit": "Ch 2: History", "qEn": "Ibn al-Haytham (965–1040 AD) helped establish geometric optics through experimental and mathematical work.", "qAr": "عاش ابن الهيثم بين 965 و1040 م وأسهم في تأسيس البصريات الهندسية عبر التجربة والرياضيات.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 0, "eEn": "Correct — in his Book of Optics, Ibn al-Haytham analyzed reflection, refraction, and vision through experimental and mathematical labs.", "eAr": "صحيح — في كتاب المناظر، شرح ابن الهيثم الانعكاس والانكسار والإبصار بالاعتماد على المعامل التجريبية والرياضيات."},
       {"id": "T44", "unit": "Ch 5: Exposure", "qEn": "Center-Weighted metering prioritizes the outer edges of the frame rather than the center.", "qAr": "يعطي نمط القياس Center-Weighted الأولوية لأطراف الكادر وليس للمنتصف.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 1, "eEn": "False — Center-Weighted metering gives priority to the center of the frame, not the edges.", "eAr": "خطأ — يعطي نمط Center-Weighted الأولوية لمنتصف الكادر وليس للأطراف."},
       {"id": "T45", "unit": "Ch 7: White Balance", "qEn": "The human eye can distinguish white across different lighting conditions, unlike a camera that requires White Balance adjustment.", "qAr": "تستطيع العين البشرية تمييز اللون الأبيض عبر ظروف الإضاءة المختلفة، بعكس الكاميرا التي تحتاج لضبط توازن اللون الأبيض.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 0, "eEn": "Correct — human vision adapts automatically to see white under varying light temperatures, whereas cameras need WB calibration (e.g., 3200K / 5600K).", "eAr": "صحيح — تتكيف العين البشرية تلقائياً لتمييز الأبيض تحت مختلف درجات الإضاءة، بينما تحتاج الكاميرا لضبط توازن الأبيض مثل 3200K و5600K."},
-      {"id": "T46", "unit": "Ch 1: Composition", "qEn": "Visual weight in a photograph depends solely on the physical size of an object.", "qAr": "يعتمد الوزن البصري في الصورة على الحجم الفيزيائي للعنصر فقط.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 1, "eEn": "False — dark tones, mass, and distance from the center fulcrum all affect visual weight, not size alone.", "eAr": "خطأ — لا يعتمد الوزن البصري على الحجم وحده؛ فالألوان الغامقة والبعد عن نقطة الارتكاز في المركز تؤثر أيضاً في التوازن."}
+      {"id": "T46", "unit": "Ch 1: Composition", "qEn": "Visual weight in a photograph depends solely on the physical size of an object.", "qAr": "يعتمد الوزن البصري في الصورة على الحجم الفيزيائي للعنصر فقط.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 1, "eEn": "False — dark tones, mass, and distance from the center fulcrum all affect visual weight, not size alone.", "eAr": "خطأ — لا يعتمد الوزن البصري على الحجم وحده؛ فالألوان الغامقة والبعد عن نقطة الارتكاز في المركز تؤثر أيضاً في التوازن."},
+      {"id": "T47", "unit": "Ch 5: Exposure", "qEn": "A camera's aperture diaphragm blades can be made of metal or fiber and act like the human eye's pupil.", "qAr": "تُصنع شرائح الديافراجم في العدسة من المعدن أو الفايبر وتعمل مثل حدقة العين البشرية.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 0, "eEn": "Correct — diaphragm blades are metal or fiber and regulate light just like the human eye\'s pupil/iris.", "eAr": "صحيح — شرائح الديافراجم معدنية أو فايبر وتتحكم في كمية الضوء مثل حدقة العين البشرية."},
+      {"id": "T48", "unit": "Ch 6: Lenses & DoF", "qEn": "Mirror lenses have a dark center spot caused by the internal secondary mirror.", "qAr": "تحتوي العدسة المراوية (Mirror Lens) على بقعة داكنة في منتصفها بسبب المرآة الثانوية الداخلية.", "oEn": ["True", "False"], "oAr": ["صح", "غلط"], "answer": 0, "eEn": "Correct — the secondary mirror blocks the center axis, producing the characteristic dark center spot and donut-shaped bokeh.", "eAr": "صحيح — المرآة الثانوية تحجب المركز فتسبب البقعة الداكنة المميزة في منتصف العدسة المراوية."}
     ];
 
     const QUIZ_META = {
@@ -581,7 +587,7 @@
         id: 'monster', timerSec: 40, shuffle: true, data: MONSTER_QS,
         badgeAr: 'شامل', badgeEn: 'FULL EXAM',
         titleAr: 'كويز الامتحان الكامل (Monster Quiz)', titleEn: 'Full Exam Quiz (Monster Quiz)',
-        descAr: '68 سؤال اختياري متلخبطين بيغطوا كل المحاضرات — 40 ثانية لكل سؤال.',
+        descAr: '72 سؤال اختياري متلخبطين بيغطوا كل المحاضرات — 40 ثانية لكل سؤال.',
         descEn: '60 shuffled MCQs spanning every chapter with lecture filters — 40s per question.',
         accent: 'from-amber-500 to-yellow-500', border: 'hover:border-amber-500/70'
       },
@@ -589,7 +595,7 @@
         id: 'tf', timerSec: 25, shuffle: false, data: TF_QS,
         badgeAr: 'صح / خطأ', badgeEn: 'TRUE / FALSE',
         titleAr: 'كويز صح وغلط (True / False)', titleEn: 'True / False Quiz',
-        descAr: '46 سؤال (24 صح / 22 خطأ) من غير لخبطة اختيارات — 25 ثانية لكل سؤال.',
+        descAr: '48 سؤال (26 صح / 22 خطأ) من غير لخبطة اختيارات — 25 ثانية لكل سؤال.',
         descEn: '40 unshuffled statements (20 True / 20 False) with filters — 25s per question.',
         accent: 'from-cyan-500 to-blue-500', border: 'hover:border-cyan-500/70'
       }
@@ -1196,12 +1202,105 @@
               <text x="155" y="79" text-anchor="middle" fill="#fb7185" font-size="8.5" font-weight="700">${ar?'قطع عند المفصل':'Joint Crop'}</text>
             </svg>
           </div>
-        </div>`
+        </div>`,
+      loopLighting: (ar) => `
+        <svg viewBox="0 0 260 175" class="w-full max-w-[240px] mx-auto h-auto rounded-xl bg-slate-950 border border-emerald-500/40" role="img" aria-label="${ar?'مخطط إضاءة اللوب (Loop Lighting)':'Loop Lighting diagram'}">
+          <!-- Soft key light positioned ~30-45 deg -->
+          <circle cx="52" cy="40" r="14" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="2"/>
+          <circle cx="52" cy="40" r="6" fill="#fbbf24"/>
+          <line x1="65" y1="50" x2="108" y2="78" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="52" y="20" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">Key ~30–45°</text>
+          <!-- Stylized faceless bust -->
+          <ellipse cx="136" cy="88" rx="34" ry="44" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Lit left half overlay -->
+          <path d="M136,44 A34,44 0 0,0 136,132 Z" fill="#fef3c7" fill-opacity="0.32"/>
+          <!-- Nose ridge -->
+          <path d="M136,74 L132,98 L140,98 Z" fill="#64748b"/>
+          <!-- Characteristic small Loop shadow curving down-right from nose (NOT touching cheek shadow) -->
+          <path d="M139,96 Q151,102 146,110 Q141,113 137,104 Z" fill="#0f172a" opacity="0.92"/>
+          <path d="M150,76 Q170,92 162,120" fill="none" stroke="#0f172a" stroke-width="6" opacity="0.55"/>
+          <!-- Callout pointing to loop shadow -->
+          <line x1="147" y1="106" x2="196" y2="122" stroke="#34d399" stroke-width="1.5"/>
+          <circle cx="147" cy="106" r="2.5" fill="#34d399"/>
+          <text x="200" y="120" fill="#6ee7b7" font-size="9" font-weight="700">${ar?'ظل حلقة صغير':'Small loop shadow'}</text>
+          <text x="200" y="132" fill="#a7f3d0" font-size="8.5">${ar?'(لا يتصل بظل الخد)':'(separate from cheek)'}</text>
+          <text x="130" y="158" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">${ar?'إضاءة اللوب (Loop Lighting)':'Loop Lighting'}</text>
+        </svg>`,
+      mirrorLensDiagram: (ar) => `
+        <svg viewBox="0 0 360 120" class="w-full h-auto rounded-xl bg-slate-950 border border-amber-500/35" role="img" aria-label="${ar?'مخطط العدسة المراوية الداخلي':'Mirror lens internal diagram'}">
+          <rect x="75" y="20" width="180" height="80" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <!-- Correction element at front -->
+          <rect x="85" y="28" width="8" height="64" rx="2" fill="#22d3ee" fill-opacity="0.45" stroke="#67e8f9" stroke-width="1.2"/>
+          <!-- Secondary mirror inside front center (causes dark center spot!) -->
+          <path d="M97,46 Q106,60 97,74" fill="none" stroke="#fbbf24" stroke-width="4"/>
+          <!-- Main curved mirror at back with center hole -->
+          <path d="M236,24 Q252,40 248,50" fill="none" stroke="#fbbf24" stroke-width="4"/>
+          <path d="M236,96 Q252,80 248,70" fill="none" stroke="#fbbf24" stroke-width="4"/>
+          <!-- Sensor plane -->
+          <rect x="275" y="42" width="6" height="36" rx="1" fill="#10b981"/>
+          <!-- Incoming & reflected rays -->
+          <polyline points="20,34 244,34 102,55 275,60" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <polyline points="20,86 244,86 102,65 275,60" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <!-- Labels -->
+          <text x="89" y="13" text-anchor="middle" fill="#67e8f9" font-size="8.5" font-weight="700">${ar?'عنصر تصحيح':'Correction'}</text>
+          <text x="148" y="63" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="700">${ar?'مرآة ثانوية (بقعة داكنة)':'Secondary Mirror'}</text>
+          <text x="234" y="13" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="700">${ar?'مرآة رئيسية':'Main Mirror'}</text>
+          <text x="315" y="63" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">${ar?'الحساس':'Sensor'}</text>
+        </svg>`,
+      histogramTriple: (ar) => `
+        <div class="grid grid-cols-3 gap-2 mt-2">
+          <div class="rounded-lg bg-slate-950 border border-rose-500/35 p-2 text-center">
+            <svg viewBox="0 0 100 44" class="w-full h-auto"><path d="M2,42 L8,10 L18,16 L28,32 L46,40 L98,42 Z" fill="#fb7185" fill-opacity="0.65" stroke="#fb7185" stroke-width="1"/></svg>
+            <div class="text-[10px] font-bold text-rose-400 mt-1">${ar?'ناقص (Under)':'Under Exposure'}</div>
+          </div>
+          <div class="rounded-lg bg-slate-950 border border-emerald-500/40 p-2 text-center">
+            <svg viewBox="0 0 100 44" class="w-full h-auto"><path d="M2,42 L18,36 L34,14 L50,8 L66,14 L82,36 L98,42 Z" fill="#34d399" fill-opacity="0.65" stroke="#34d399" stroke-width="1"/></svg>
+            <div class="text-[10px] font-bold text-emerald-400 mt-1">${ar?'صحيح (Correct)':'Correct Exposure'}</div>
+          </div>
+          <div class="rounded-lg bg-slate-950 border border-amber-500/40 p-2 text-center">
+            <svg viewBox="0 0 100 44" class="w-full h-auto"><path d="M2,42 L52,40 L72,30 L84,14 L94,8 L98,42 Z" fill="#fbbf24" fill-opacity="0.65" stroke="#fbbf24" stroke-width="1"/></svg>
+            <div class="text-[10px] font-bold text-amber-400 mt-1">${ar?'زائد (Over)':'Over Exposure'}</div>
+          </div>
+        </div>`,
+      lensShapes: (ar) => `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5 text-center">
+          <div class="rounded-lg bg-slate-900/80 border border-slate-700/60 p-2">
+            <svg viewBox="0 0 60 36" class="w-12 h-8 mx-auto"><path d="M24,4 Q38,18 24,32 Q10,18 24,4 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.6"/></svg>
+            <div class="text-[10px] font-bold text-cyan-300 mt-0.5">${ar?'محدب الوجهين':'Biconvex'}</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/80 border border-slate-700/60 p-2">
+            <svg viewBox="0 0 60 36" class="w-12 h-8 mx-auto"><path d="M16,4 L44,4 Q34,18 44,32 L16,32 Q26,18 16,4 Z" fill="#fbbf24" fill-opacity="0.3" stroke="#fbbf24" stroke-width="1.6"/></svg>
+            <div class="text-[10px] font-bold text-amber-300 mt-0.5">${ar?'مقعر الوجهين':'Biconcave'}</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/80 border border-slate-700/60 p-2">
+            <svg viewBox="0 0 60 36" class="w-12 h-8 mx-auto"><path d="M22,4 Q40,18 22,32 L22,4 Z" fill="#34d399" fill-opacity="0.35" stroke="#34d399" stroke-width="1.6"/></svg>
+            <div class="text-[10px] font-bold text-emerald-300 mt-0.5">${ar?'محدب مستو':'Plano-Convex'}</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/80 border border-slate-700/60 p-2">
+            <svg viewBox="0 0 60 36" class="w-12 h-8 mx-auto"><path d="M18,4 L42,4 L42,32 L18,32 Q30,18 18,4 Z" fill="#fb7185" fill-opacity="0.3" stroke="#fb7185" stroke-width="1.6"/></svg>
+            <div class="text-[10px] font-bold text-rose-300 mt-0.5">${ar?'مقعر مستو':'Plano-Concave'}</div>
+          </div>
+        </div>`,
+      rgbWheel: () => `
+        <svg viewBox="0 0 120 110" class="w-28 h-24 mx-auto" role="img" aria-label="RGB Additive Color Wheel">
+          <g style="mix-blend-mode:screen">
+            <circle cx="60" cy="38" r="28" fill="#ef4444"/>
+            <circle cx="40" cy="72" r="28" fill="#22c55e"/>
+            <circle cx="80" cy="72" r="28" fill="#3b82f6"/>
+          </g>
+          <text x="60" y="28" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">R</text>
+          <text x="30" y="79" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">G</text>
+          <text x="90" y="79" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">B</text>
+          <text x="60" y="64" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800">W</text>
+          <text x="44" y="53" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800">Y</text>
+          <text x="76" y="53" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800">M</text>
+          <text x="60" y="83" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800">C</text>
+        </svg>`
     };
 
     /* =========================================================================
        3. 9-CHAPTER / 39-SLIDE EXPLAINER CURRICULUM
-          (Strictly zero Loop Lighting, zero Lab codes, zero p. XX!)
+          (Includes Loop Lighting & TLR; zero Lab codes, zero p. XX!)
           (Audio paths: audio/slides/{id}.mp3 — ready after script approval)
        ========================================================================= */
     const CHAPTERS = [
@@ -1368,12 +1467,12 @@
             <div class="zine-sub p-4 space-y-1.5">
               <div class="font-num text-sm font-bold text-amber-600 dark:text-amber-400">1725</div>
               <div class="font-bold text-xs sm:text-sm">${ar?'يوهان هاينرش شولز (Johann Heinrich Schulze)':'Johann Heinrich Schulze'}</div>
-              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'أثبت بالتجربة إن خليط حمض النيتريك والفضة والطباشير بيغمق بسبب <strong>الضوء</strong> مش الحرارة.':'Proved nitric acid + silver + chalk darkens from <strong>sunlight</strong>, not heat.'}</p>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'(<span class="font-num">1687–1744</span>، جامعة ألتدورف بألمانيا) أثبت أن خليط حمض النيتريك والفضة والطباشير يغمق بسبب <strong>الضوء</strong> (جهة الشباك المشمسة للزجاجة) وليس الحرارة.':'(<span class="font-num">1687–1744</span>, Univ. of Altdorf, Germany) Proved nitric acid + silver + chalk darkens from <strong>sunlight</strong> (window side of bottle), not heat.'}</p>
             </div>
             <div class="zine-sub p-4 space-y-1.5">
               <div class="font-num text-sm font-bold text-cyan-600 dark:text-cyan-400">1802</div>
               <div class="font-bold text-xs sm:text-sm">${ar?'همفري دافي (Humphry Davy) و توماس ويدجوود (Thomas Wedgwood)':'Humphry Davy & Thomas Wedgwood'}</div>
-              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'طبعوا سلويت أوراق الشجر على جلد أبيض مبلل بـ <strong>نترات الفضة</strong> (بس الصورة مكنتش ثابتة).':'Printed leaf silhouettes on leather soaked in <strong>silver nitrate</strong> (not yet permanent).'}</p>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'(دافي <span class="font-num">1778–1829</span>، ويدجوود <span class="font-num">1771–1805</span>) طبعا سلويت أوراق الشجر ورسومات على زجاج وجلد مبلل بـ<strong>نترات الفضة</strong> (لكن الصورة لم تكن ثابتة).':'(Davy <span class="font-num">1778–1829</span>, Wedgwood <span class="font-num">1771–1805</span>) Printed leaf silhouettes &amp; glass drawings on leather soaked in <strong>silver nitrate</strong> (not permanent).'}</p>
             </div>
             <div class="zine-sub p-4 space-y-1.5 border-emerald-500/40">
               <div class="font-num text-sm font-bold text-emerald-600 dark:text-emerald-400">1827</div>
@@ -1420,9 +1519,10 @@
             <div class="zine-sub p-4 space-y-2">
               <h4 class="font-bold text-sm text-cyan-600 dark:text-cyan-400">${ar?'محطات التصوير الملون':'Color Photography Timeline'}</h4>
               <ul class="text-xs sm:text-sm space-y-1.5 text-gray-700 dark:text-gray-300">
-                <li>• <span class="font-num font-bold">1861</span> — ${ar?'<strong>جيمس كليرك ماكسويل (James Clerk Maxwell)</strong> و<strong>توماس ساتون (Thomas Sutton)</strong>: أول صورة ملونة علمياً بفلاتر RGB.':'<strong>Maxwell & Sutton</strong>: 1st scientific color photo via RGB filters.'}</li>
+                <li>• <span class="font-num font-bold">1861</span> — ${ar?'<strong>جيمس كليرك ماكسويل</strong> و<strong>توماس ساتون</strong>: أول صورة ملونة علمياً (3 صور أبيض وأسود بفلاتر أحمر وأخضر وأزرق RGB ثم إسقاطها ودمجها).':'<strong>Maxwell &amp; Thomas Sutton</strong>: 1st scientific color photo (3 B&amp;W shots via R/G/B filters projected/combined).'}</li>
                 <li>• <span class="font-num font-bold">1907</span> — ${ar?'<strong>أوتوكروم (Autochrome)</strong> للأخوين لومير (Lumière): <strong>أول فيلم ملون تجاري</strong> (حبيبات نشا ملونة على زجاج).':'<strong>Autochrome</strong> (Lumière): <strong>1st commercial color film</strong> (starch grains on glass).'}</li>
-                <li>• <span class="font-num font-bold">1935</span> — ${ar?'<strong>كوداكروم (Kodachrome)</strong> من كوداك: أول فيلم ملون عالي الدقة ونشر الألوان للعالم.':'<strong>Kodachrome</strong>: first high-resolution color film.'}</li>
+                <li>• <span class="font-num font-bold">1935</span> — ${ar?'<strong>كوداكروم (Kodachrome)</strong> من كوداك: أول فيلم ملون تجاري على شريط/لوحة واحدة، غيّر مجالات <strong>الأزياء والإعلان والصحافة</strong>.':'<strong>Kodachrome</strong> (Kodak): first commercial single-strip color film, transforming <strong>fashion, advertising &amp; journalism</strong>.'}</li>
+                <li>• <span class="font-num font-bold">1926 / 1932</span> — ${ar?'طرازات مبكرة بارزة: <strong>Matonox Night-Camera (1926)</strong>، <strong>Contax (1932)</strong>، و<strong>Leica I Hektor (1932)</strong>.':'Notable early models: <strong>Matonox Night-Camera (1926)</strong>, <strong>Contax (1932)</strong>, <strong>Leica I Hektor (1932)</strong>.'}</li>
               </ul>
             </div>
           </div>`
@@ -1432,10 +1532,10 @@
         titleAr:'من الـ SLR للعصر الرقمي', titleEn:'SLR to the Digital Era',
         html:(ar)=>`
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div class="zine-sub p-3"><div class="font-num font-bold text-amber-500">1959</div><div class="font-bold mt-1">Nikon F</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'أشهر SLR للصحافة والمحترفين.':'Iconic pro SLR.'}</p></div>
+            <div class="zine-sub p-3"><div class="font-num font-bold text-amber-500">1959</div><div class="font-bold mt-1">Nikon F</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'أشهر SLR، فضّلها مصورو <strong>الرياضة والطبيعة</strong> لسرعة التركيز.':'Iconic SLR favored by <strong>sports &amp; nature</strong> photographers for fast focusing.'}</p></div>
             <div class="zine-sub p-3"><div class="font-num font-bold text-cyan-500">1969</div><div class="font-bold mt-1">CCD Sensor</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'<strong>ويلارد بويل (Willard Boyle)</strong> و<strong>جورج سميث (George Smith)</strong> بمختبرات بيل.':'Boyle & Smith at Bell Labs.'}</p></div>
             <div class="zine-sub p-3"><div class="font-num font-bold text-emerald-500">1975</div><div class="font-bold mt-1">0.01 MP</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'<strong>ستيفن ساسون (Steven Sasson)</strong>: أول كاميرا ديجيتال أحادية اللون.':'Steven Sasson: 1st digital camera.'}</p></div>
-            <div class="zine-sub p-3"><div class="font-num font-bold text-rose-500">1991+</div><div class="font-bold mt-1">DCS → CMOS</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'كوداك DCS (هيكل Nikon F3) ثم سيطرة CMOS والموبايلات.':'Kodak DCS, CMOS & smartphones.'}</p></div>
+            <div class="zine-sub p-3"><div class="font-num font-bold text-rose-500">1991+</div><div class="font-bold mt-1">DCS → CMOS</div><p class="text-gray-600 dark:text-gray-400 mt-0.5">${ar?'كوداك DCS (هيكل <strong>Nikon F3</strong>) ثم CMOS (ISO أعلى وشاشات متطورة) والهواتف الذكية (تعديل ومشاركة فورية).':'Kodak DCS (<strong>Nikon F3</strong> body), CMOS (higher ISO &amp; screens), then smartphones (instant edit/share).'}</p></div>
           </div>
           <div class="zine-sub p-4 mt-3 space-y-2" id="lab-c2s5"></div>`
       },
@@ -1473,7 +1573,7 @@
           </div>
           <div class="zine-sub p-3 mt-3 text-xs text-gray-600 dark:text-gray-300">
             <strong class="text-cyan-600 dark:text-cyan-400">${ar?'معلومة سريعة عن الشارت الإنجليزي:':'English Chart Note:'}</strong>
-            ${ar?'لو شفت اختصار <span class="font-num">VLS</span> فده بين <span class="font-num">ELS</span> و<span class="font-num">LS</span>، و<span class="font-num">MWS</span> قريب من اللقطة الأمريكية.':'<span class="font-num">VLS</span> sits between <span class="font-num">ELS</span> and <span class="font-num">LS</span>; <span class="font-num">MWS</span> aligns near the American Shot.'}
+            ${ar?'في الرسوم الإنجليزية الإضافية تظهر لقطتان: <span class="font-num font-bold">VLS</span> (بين <span class="font-num">ELS</span> و<span class="font-num">LS</span>) و<span class="font-num font-bold">MCU</span> (Medium Close-Up — بين المتوسطة والقريبة)، و<span class="font-num">MWS</span> قريبة من اللقطة الأمريكية.':'English charts add <span class="font-num font-bold">VLS</span> (between <span class="font-num">ELS</span> &amp; <span class="font-num">LS</span>) and <span class="font-num font-bold">MCU</span> (Medium Close-Up, between MS &amp; CU); <span class="font-num">MWS</span> aligns near the American Shot.'}
           </div>`
       },
       {
@@ -1515,7 +1615,7 @@
             <div class="zine-sub p-4 text-center space-y-2 border-emerald-500/50">
               ${SVGS.angleIcon('eye')}
               <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">${ar?'مستوى العين (Eye-level) — موضوعية!':'Eye-Level Angle — Objective!'}</h4>
-              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'في نفس المستوى الأفقي ← <strong>موضوعية، بتاخد الحقايق زي ما هي ومبتنحازش لأي ديناميكية قوة</strong>!':'Horizontal plane → <strong>objective, takes facts as they are, NO power dynamic bias</strong>!'}</p>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'في نفس المستوى الأفقي ← <strong>موضوعية، تأخذ الحقائق كما هي بدون انحياز لأي ديناميكية قوة</strong>! <span class="text-[10px] opacity-80">(ملحوظة: ورد خطأ طباعي في PDF باسم Subjective angle والمقصود Objective).</span>':'Horizontal plane → <strong>objective, takes facts as they are, NO power dynamic bias</strong>! <span class="text-[10px] opacity-80">(Note: PDF mistakenly writes "Subjective angle" here.)</span>'}</p>
             </div>
             <div class="zine-sub p-4 text-center space-y-2 border-amber-500/35">
               ${SVGS.angleIcon('low')}
@@ -1556,10 +1656,10 @@
         html:(ar)=>`
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-amber-500">1. ${ar?'العدسة (Lens)':'Lens'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'بتجمع الضوء وتوجهه للسينسور، وبتتحكم في زاوية الرؤية وعمق الميدان.':'Collects light & controls angle of view and DoF.'}</p></div>
-            <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-cyan-500">2. ${ar?'السينسور (Image Sensor)':'Image Sensor'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'شريحة سيليكون تحول الصورة البصرية لإشارات كهربائية. أشهر نوعين: <strong>CCD و CMOS</strong>. المقاسات (Full Frame, APS-C, MFT) تؤثر مباشرة في الأداء في <strong>الإضاءة المنخفضة</strong>.':'Converts light to electrical signals (<strong>CCD &amp; CMOS</strong>). Sensor size (Full Frame, APS-C, MFT) directly affects <strong>low-light performance</strong>.'}</p></div>
+            <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-cyan-500">2. ${ar?'السينسور (Image Sensor)':'Image Sensor'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'شريحة سيليكون تحول الصورة البصرية لإشارات كهربائية (<strong>CCD و CMOS</strong>). المقاسات: <span class="font-num">Full Frame, Super 35mm, APS-C, MFT, 1.0-type Exmor R, 2/3", 1/2.9-type, 1/3"</span> — وتؤثر في الأداء بـ<strong>الإضاءة المنخفضة</strong>.':'Converts light to electrical signals (<strong>CCD &amp; CMOS</strong>). Sizes: <span class="font-num">Full Frame, Super 35mm, APS-C, MFT, 1.0-type Exmor R, 2/3", 1/2.9-type, 1/3"</span> — affecting <strong>low-light performance</strong>.'}</p></div>
             <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-emerald-500">3. ${ar?'محدد الرؤية (Viewfinder)':'Viewfinder'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'للمعاينة: بصري (OVF) في DSLR أو إلكتروني (EVF / LCD) في Mirrorless.':'OVF (optical) in DSLRs, EVF/LCD (electronic) in Mirrorless.'}</p></div>
             <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-rose-500">4. ${ar?'الغالق (Shutter)':'Shutter'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'بيتحكم في زمن مرور الضوء للسينسور (ميكانيكي أو إلكتروني).':'Controls light duration (mechanical or electronic).'}</p></div>
-            <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-violet-500">5. ${ar?'المعالج (Image Processor)':'Image Processor'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'بيعالج بيانات السينسور، يقلل النويز (Noise Reduction)، يظبط الألوان وسرعة التصوير المتتابع.':'Processes sensor data, noise reduction, colors & burst rate.'}</p></div>
+            <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-violet-500">5. ${ar?'المعالج (Image Processor)':'Image Processor'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'يعالج بيانات السينسور، يقلل النويز، يضبط الألوان وسرعة التصوير المتتابع (مثال: <strong>Canon DIGIC 8</strong>).':'Processes sensor data, noise reduction, colors &amp; burst rate (example: <strong>Canon DIGIC 8</strong>).'}</p></div>
             <div class="zine-sub p-3.5"><h4 class="font-bold text-sm text-orange-500">6. ${ar?'وحدة التخزين (Storage)':'Storage Media'}</h4><p class="text-xs mt-1 text-gray-700 dark:text-gray-300">${ar?'كروت ذاكرة زي <span class="font-num">SD / CFexpress / XQD</span> لحفظ الصور والفيديو.':'Memory cards like <span class="font-num">SD / CFexpress / XQD</span>.'}</p></div>
           </div>
           <div class="zine-sub p-3 mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-num font-bold">
@@ -1567,7 +1667,8 @@
             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">Bayer Sensor</span> →
             <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-300">Processor</span> →
             <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">RAW / JPEG</span>
-          </div>`
+          </div>
+          <div class="zine-sub p-2.5 mt-2 text-[11px] text-gray-600 dark:text-gray-300 text-center">${ar?'أجزاء SLR الإضافية في المخطط: <strong>شاشة التركيز (Focusing Screen) • حلقة تثبيت العدسة (Lens Mount) • لوح ضغط الفيلم (Film Pressure Plate) • مستوى الفيلم (Film Plane) • مستوى الغالق (Shutter Plane)</strong>. أمثلة الكاميرات: <span class="font-num">Canon AL-1 (SLR) • EOS 5D Mark IV + EF 24–105mm (DSLR) • Fujifilm X100 (Mirrorless) • ARRI ALEXA LF (Cinema)</span>.':'Extra SLR diagram labels: <strong>Focusing Screen • Lens Mount • Film Pressure Plate • Film Plane • Shutter Plane</strong>. Examples: <span class="font-num">Canon AL-1 (SLR) • EOS 5D Mark IV + EF 24–105mm (DSLR) • Fujifilm X100 (Mirrorless) • ARRI ALEXA LF (Cinema)</span>.'}</div>`
       },
       {
         id:'c4s2', ch:4, lab:false,
@@ -1702,7 +1803,7 @@
             <div class="zine-sub p-4 border-amber-500/40 space-y-1.5">
               <div class="font-num font-bold text-amber-500 text-sm">1/30 — 1/2 sec</div>
               <h4 class="font-bold text-sm">${ar?'سرعة بطيئة ← أثر الحركة (Blur)':'Slow Shutter → Motion Blur'}</h4>
-              <p class="text-xs text-gray-700 dark:text-gray-300">${ar?'بتعمل انسيابية للمياه والضوء بالليل وبتدخل ضوء أكتر (تحتاج ترايبود!).':'Smooths waterfalls & night trails (use a tripod to avoid shake).'}</p>
+              <p class="text-xs text-gray-700 dark:text-gray-300">${ar?'تعمل انسيابية للمياه والضوء وتدخل ضوءاً أكثر (تحتاج ترايبود!). أمثلة الشارت: <span class="font-num">1/2000 → 1/3 sec</span> (وكذلك <span class="font-num">1/160</span> مقابل <span class="font-num">4 sec</span>).':'Smooths waterfalls &amp; night trails (use a tripod). Chart examples: <span class="font-num">1/2000 → 1/3 sec</span> (<span class="font-num">1/160</span> vs <span class="font-num">4 sec</span>).'}</p>
             </div>
           </div>`
       },
@@ -1714,7 +1815,11 @@
             <div><strong class="text-amber-600 dark:text-amber-400">${ar?'الديافراجم (Aperture / f-stop):':'Diaphragm (Aperture / f-stop):'}</strong> ${ar?'شرائح معدنية بتوسع في الضلمة وتضيق في النور. الرقم الأقل = فتحة أوسع = ضوء أكتر = عمق ميدان أقل!':'Iris blades control light & DoF. Lower f-number = wider opening = more light = shallower DoF!'}</div>
             <span class="font-num px-3 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold shrink-0">N = f / D</span>
           </div>
-          <div class="zine-sub p-4 mt-3" id="lab-c5s4"></div>`
+          <div class="zine-sub p-4 mt-3" id="lab-c5s4"></div>
+          <div class="zine-sub p-3.5 mt-3 space-y-2">
+            <div class="text-xs text-gray-700 dark:text-gray-300">${ar?'<strong>تفاصيل فتحة العدسة (f-stop):</strong> شرائح الديافراجم <strong>معدنية أو فايبر</strong>، وتعمل مثل <strong>حدقة وقزحية العين البشرية</strong> للتحكم في كمية الضوء (الشارتات تمتد من <span class="font-num">f/1.2 – f/1.4</span> حتى <span class="font-num">f/22 – f/32</span>). <strong>المدرج التكراري (Histogram):</strong>':'<strong>Aperture details:</strong> Diaphragm blades are <strong>metal or fiber</strong> and mimic the <strong>human eye\'s pupil/iris</strong> (charts span <span class="font-num">f/1.2 – f/1.4</span> to <span class="font-num">f/22 – f/32</span>). <strong>Histograms:</strong>'}</div>
+            ${SVGS.histogramTriple(ar)}
+          </div>`
       },
       {
         id:'c5s5', ch:5, lab:false,
@@ -1748,9 +1853,10 @@
             </div>
             <div class="zine-sub p-4 space-y-1.5">
               <h4 class="font-bold text-sm text-cyan-500">${ar?'طلاء العدسة (Coating)':'Lens Coating'}</h4>
-              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">${ar?'طبقة رقيقة من <strong>فلوريد الماغنسيوم (Magnesium Fluoride)</strong> لتقليل الانعكاسات والأشعة الشاردة (لذلك تظهر العدسة بلون أزرق أو كهرماني أو ماجينتا).':'Thin <strong>magnesium fluoride</strong> layer cancels reflections (gives blue/amber/magenta tint).'}</p>
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">${ar?'طبقة رقيقة من <strong>فلوريد الماغنسيوم (Magnesium Fluoride)</strong> لتقليل الانعكاسات والأشعة الشاردة (لذلك تظهر العدسة بلون أزرق أو كهرماني أو ماجينتا). معايير جودة/اختلاف العدسة: خامة الزجاج، الطلاء، <strong>نسبة تصحيح الزيغ البصري</strong>، وعدد العناصر.':'Thin <strong>magnesium fluoride</strong> layer cancels reflections (blue/amber/magenta tint). Quality/classification factors: glass material, coating, <strong>aberration correction ratio</strong>, lens design &amp; element count.'}</p>
             </div>
-          </div>`
+          </div>
+          ${SVGS.lensShapes(ar)}`
       },
       {
         id:'c6s2', ch:6, lab:false,
@@ -1781,18 +1887,23 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="zine-sub p-4 space-y-1.5">
               <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400">${ar?'ضبط المسافة (Focus)':'Focusing Modes'}</h4>
-              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>Manual (MF):</strong> ${ar?'المصور بيلف حلقة الفوكس بنفسه.':'Photographer turns focus ring manually.'}</p>
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>Manual (MF):</strong> ${ar?'المصور يلف حلقة المسافات بنفسه (مدرّجة بـ<strong>المتر والقدم</strong>).':'Photographer turns the focus ring (marked in <strong>meters &amp; feet</strong>).'}</p>
               <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>Auto (AF):</strong> ${ar?'الكاميرا بتحسب المسافة تلقائياً (الأنظمة النشطة بنبضات فوق صوتية أو أشعة تحت حمراء؛ والحديثة بالكشف عن التباين/الطور).':'Camera calculates distance automatically (active systems use ultrasonic/IR; modern gear uses contrast/phase detection).'}</p>
             </div>
             <div class="zine-sub p-4 space-y-1.5">
               <h4 class="font-bold text-sm text-cyan-600 dark:text-cyan-400">${ar?'البعد البؤري وزاوية الرؤية':'Focal Length & Angle of View'}</h4>
               <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">${ar?'المسافة بين المركز البصري للعدسة والسينسور. <strong>كل ما يزيد البعد البؤري</strong> ← زاوية الرؤية تضيق والتكبير يزيد!':'Distance from optical center to sensor. <strong>Longer focal length</strong> = narrower angle & more magnification!'}</p>
               <div class="flex flex-wrap gap-1.5 pt-1 font-num text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-cyan-500/15">8mm = 180°</span>
-                <span class="px-2 py-0.5 rounded bg-cyan-500/15">28mm = 75°</span>
-                <span class="px-2 py-0.5 rounded bg-amber-500/15">50mm = 43°</span>
-                <span class="px-2 py-0.5 rounded bg-rose-500/15">135mm = 18°</span>
-                <span class="px-2 py-0.5 rounded bg-rose-500/15">1000mm = 2.5°</span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15">8mm=180°</span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15">28mm=75°</span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15">35mm=63°</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15">50mm=43°</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15">85mm=29°</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15">135mm=18°</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15">250mm=10°</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15">350mm=7.5°</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15">500mm=5°</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15">1000mm=2.5°</span>
               </div>
             </div>
           </div>`
@@ -1812,10 +1923,10 @@
         titleAr:'أنواع العدسات الأساسية', titleEn:'Core Lens Categories',
         html:(ar)=>`
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-cyan-500">Wide-Angle</h4><div class="font-num font-bold">16–35mm (main: 16mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، زاوية رؤية واسعة وبتزود عمق الميدان. للمناظر الطبيعية والمباني.':'Static, wide FOV, deep DoF. Landscapes & architecture.'}</p></div>
-            <div class="zine-sub p-3.5 space-y-1 border-amber-500/40"><h4 class="font-bold text-sm text-amber-500">Telephoto</h4><div class="font-num font-bold">50–200mm (main: 50mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، بتضغط المسافة وتقلل عمق الميدان. للبورتريه والرياضة.':'Static, compresses distance, shallow DoF. Portraits & sports.'}</p></div>
-            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-violet-500">Zoom (All-in-One)</h4><div class="font-num font-bold">18–55mm</div><p class="text-gray-700 dark:text-gray-300">${ar?'متغيرة البعد البؤري (مش ثابتة)، بتجمع 18mm وايد + 35mm برايم + 50mm تيليفوتو في عدسة واحدة.':'Non-static slider spanning 18mm wide, 35mm prime & 50mm telephoto.'}</p></div>
-            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-rose-500">Prime Lenses</h4><div class="font-num font-bold">16–100mm (main: 35mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'بدون زوم بس أعلى جودة بصرية! معظمها <strong>مبيدعمش الأوتوفوكس</strong> فبنحتاج مساعد اسمه <strong>Focus Puller</strong> يظبط الفوكس يدوياً.':'No zoom, top optical sharpness! No autofocus — requires a <strong>Focus Puller</strong>.'}</p></div>
+            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-cyan-500">Wide-Angle</h4><div class="font-num font-bold">16 / 18 / 20 / 25 / 35mm (main: 16mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، زاوية رؤية واسعة وبتزود عمق الميدان. للمناظر الطبيعية والمباني.':'Static, wide FOV, deep DoF. Landscapes & architecture.'}</p></div>
+            <div class="zine-sub p-3.5 space-y-1 border-amber-500/40"><h4 class="font-bold text-sm text-amber-500">Telephoto</h4><div class="font-num font-bold">50 / 85 / 100 / 135 / 200mm (main: 50mm)</div><p class="text-gray-700 dark:text-gray-300">${ar?'ثابتة، بتضغط المسافة وتقلل عمق الميدان. للبورتريه والرياضة.':'Static, compresses distance, shallow DoF. Portraits & sports.'}</p></div>
+            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-violet-500">Zoom (All-in-One)</h4><div class="font-num font-bold">16–35 / 18–55 / 18–135 / 18–200 / 24–70mm</div><p class="text-gray-700 dark:text-gray-300">${ar?'متغيرة البعد البؤري (مش ثابتة)، بتجمع 18mm وايد + 35mm برايم + 50mm تيليفوتو في عدسة واحدة.':'Non-static slider spanning 18mm wide, 35mm prime & 50mm telephoto.'}</p></div>
+            <div class="zine-sub p-3.5 space-y-1"><h4 class="font-bold text-sm text-rose-500">Prime Lenses</h4><div class="font-num font-bold">16 / 35 (main) / 50 / 85 / 100mm</div><p class="text-gray-700 dark:text-gray-300">${ar?'بدون زوم بس أعلى جودة بصرية! معظمها <strong>مبيدعمش الأوتوفوكس</strong> فبنحتاج مساعد اسمه <strong>Focus Puller</strong> يظبط الفوكس يدوياً.':'No zoom, top optical sharpness! No autofocus — requires a <strong>Focus Puller</strong>.'}</p></div>
           </div>
           <div class="zine-sub p-2.5 mt-2.5 text-[11px] text-center text-gray-600 dark:text-gray-300">${ar?'العدسة القياسية: <span class="font-num">43mm</span> (بتتقرّب لـ <span class="font-num">50mm</span>) — مرتبطة بقانون الوتر في الشريحة السابقة.':'Normal Lens: <span class="font-num">43mm</span> (rounds up to <span class="font-num">50mm</span>) — covered under Law of Diagonal on the previous slide.'}</div>`
       },
@@ -1835,7 +1946,8 @@
             </div>
             <div class="zine-sub p-4 space-y-1.5 border-amber-500/40">
               <h4 class="font-bold text-sm text-amber-500">${ar?'العدسة المراوية (Mirror)':'Mirror Lens'}</h4>
-              <p class="text-gray-700 dark:text-gray-300 leading-relaxed">${ar?'تعتمد على <strong>الانعكاس</strong> بدل الانكسار ← <strong>خالية من الزيغ اللوني</strong>! مدمجة، جودة عالية بالمركز حتى مع فتحات <strong>أوسع من f/1</strong>، و<strong>مفيهاش ديافراجم</strong> (بتستخدم فلاتر محايدة ND).':'Uses <strong>reflection</strong> → zero chromatic aberration, high center sharpness even <strong>wider than f/1</strong>, NO diaphragm (uses ND filters).'}</p>
+              <p class="text-gray-700 dark:text-gray-300 leading-relaxed">${ar?'تعتمد على <strong>الانعكاس</strong> ← خالية من الزيغ اللوني، مدمجة، جودة عالية بالمركز حتى مع فتحات <strong>أوسع من f/1</strong>، بدون ديافراجم (تستخدم فلاتر ND)، وبها <strong>بقعة داكنة بالمنتصف</strong> بسبب المرآة الثانوية.':'Uses <strong>reflection</strong> → zero chromatic aberration, compact, sharp center even <strong>wider than f/1</strong>, NO diaphragm (ND filters), and a <strong>dark center spot</strong> from the secondary mirror.'}</p>
+              <div class="mt-2">${SVGS.mirrorLensDiagram(ar)}</div>
             </div>
           </div>`
       },
@@ -1876,7 +1988,26 @@
           </div>
           <div class="zine-sub p-3 mt-3 text-[11px] sm:text-xs text-rose-600 dark:text-rose-300 border-rose-500/40">
             <strong>${ar?'تنبيه مهم جداً:':'Exam Override Note:'}</strong>
-            ${ar?'<strong>3200K و 5600K رقمين محددين مش رينج!</strong> القيمة المعتمدة لضوء النهار هي <strong>5600K</strong> (مش 5200K).':'<strong>3200K & 5600K are two specific numbers, NOT a range.</strong> Daylight is balanced at <strong>5600K</strong> (not 5200K).'}
+            ${ar?'<strong>3200K و 5600K رقمين محددين مش رينج!</strong> القيمة المعتمدة لضوء النهار هي <strong>5600K</strong> (وليس 5200K).':'<strong>3200K &amp; 5600K are two specific numbers, NOT a range.</strong> Daylight is balanced at <strong>5600K</strong> (not 5200K).'}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-3 items-center">
+            <div class="zine-sub p-3 md:col-span-2 text-[11px] space-y-1.5 text-gray-700 dark:text-gray-300">
+              <div class="font-bold text-cyan-500">${ar?'جدول إعدادات الـ PDF المرجعي (Presets):':'PDF Reference Preset Scale:'}</div>
+              <div class="flex flex-wrap gap-1.5 font-num">
+                <span class="px-2 py-0.5 rounded bg-slate-500/15">AWB: 3000–7000K</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">Tungsten: 3200K</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15">Fluorescent: 4000K</span>
+                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold">Daylight (Exam): 5600K</span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15">Flash: 5900K</span>
+                <span class="px-2 py-0.5 rounded bg-sky-500/15">Cloudy: 6000K</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-500/15">Shade: 7000K</span>
+              </div>
+              <div class="opacity-80">${ar?'(يُذكر في رسم الـ PDF أيضاً Daylight 5200K؛ لكن المعتمد في الامتحان هو <strong>5600K</strong>. الإعدادات الستة: Tungsten / Fluorescent / Flash / Cloudy / Shade / Daylight).':'(PDF graphic also lists Daylight 5200K; exam value is <strong>5600K</strong>. 6 presets: Tungsten / Fluorescent / Flash / Cloudy / Shade / Daylight.)'}</div>
+            </div>
+            <div class="zine-sub p-2 text-center">
+              ${SVGS.rgbWheel()}
+              <div class="text-[10px] font-bold text-gray-400">${ar?'خلط الألوان الضوئية (RGB)':'RGB Additive Mixing'}</div>
+            </div>
           </div>`
       },
       {
@@ -1899,7 +2030,7 @@
             <div class="zine-sub p-4 space-y-1.5">
               <h4 class="font-bold text-sm text-cyan-500">${ar?'مصادر الضوء':'Light Sources'}</h4>
               <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>${ar?'طبيعية:':'Natural:'}</strong> ${ar?'الشمس، القمر، النجوم، النار.':'Sun, moon, stars, fire.'}</p>
-              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>${ar?'صناعية واقعية:':'Practical:'}</strong> ${ar?'أعمدة الشارع ولمبات البيوت.':'Street lamps, room bulbs.'}</p>
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>${ar?'صناعية واقعية:':'Practical:'}</strong> ${ar?'أعمدة الشارع ولمبات البيوت (تسمح حساسية الحساسات الحديثة العالية بالاعتماد عليها عند غياب إضاءة إضافية).':'Street lamps, room bulbs (modern high-sensitivity sensors can rely on them when extra lights aren\'t available).'}</p>
               <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">• <strong>${ar?'إضافية (Spot vs Flood):':'Additional (Spot vs Flood):'}</strong> ${ar?'<strong>Spot</strong> مركّز بظلال حادة؛ <strong>Flood</strong> منتشر بظلال ناعمة.':'<strong>Spot</strong> = sharp harsh shadows; <strong>Flood</strong> = wide soft shadows.'}</p>
             </div>
           </div>`
@@ -1918,10 +2049,11 @@
                 <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">Fluorescent (Kino Flo)</span>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">LED</span>
               </div>
+              <p class="text-[11px] text-gray-600 dark:text-gray-400 pt-1">${ar?'أمثلة أجهزة: <strong>Tungsten:</strong> ARRI Junior, True Blue / ST • <strong>HMI:</strong> M-Series, ARRI Daylight 18/12, Compact Theater • <strong>LED:</strong> GVM Dimmable 600 LED.':'Fixture examples: <strong>Tungsten:</strong> ARRI Junior, True Blue / ST • <strong>HMI:</strong> M-Series, ARRI Daylight 18/12, Compact Theater • <strong>LED:</strong> GVM Dimmable 600 LED.'}</p>
             </div>
             <div class="zine-sub p-4 space-y-2 border-amber-500/40">
               <h4 class="font-bold text-sm text-amber-500">2. ${ar?'إضاءة الفلاش (Flash Light)':'Flash Lighting'}</h4>
-              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">${ar?'ومضة سريعة وقوية بتقدر <strong>تثبّت الحركة السريعة</strong> وتدينا جودة عالية جداً بسبب قوتها وسرعتها — لكن مش مستمرة قبل اللقطة.':'Fast, powerful burst that <strong>freezes motion</strong> with crisp quality — not continuous.'}</p>
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">${ar?'ومضة سريعة وقوية تقدر <strong>تثبّت الحركة السريعة</strong> بجودة عالية جداً — لكنها ليست مستمرة قبل اللقطة. أمثلة: وحدات <strong>Godox</strong> (Speedlight وStudio Strobes مع Umbrella / Softbox).':'Fast, powerful burst that <strong>freezes motion</strong> with crisp quality — not continuous. Examples: <strong>Godox</strong> speedlights &amp; studio strobes with umbrellas/softboxes.'}</p>
             </div>
           </div>`
       },
@@ -2066,18 +2198,23 @@
       },
       {
         id:'c9s4', ch:9, lab:true, labType:'portraitQuiz',
-        titleAr:'أساليب بورتريه الكلاسيك (2): Split و Rim', titleEn:'Classical Portraits (2): Split & Rim',
+        titleAr:'أساليب بورتريه الكلاسيك (2): Split و Rim و Loop', titleEn:'Classical Portraits (2): Split, Rim & Loop',
         html:(ar)=>`
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="zine-sub p-4 text-center space-y-2 border-violet-500/40">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="zine-sub p-3.5 text-center space-y-2 border-violet-500/40">
               ${lightingPhoto('split', ar)}
               <h4 class="font-extrabold text-sm text-violet-500">${ar?'3. الإضاءة المنقسمة (Split Lighting)':'3. Split Lighting'}</h4>
-              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'الضوء مستقيم على جنب واحد من الوش والجنب التاني في الظل بالكامل — بتدي <strong>سحر وغموض ودراما</strong>.':'Light hits one side straight on, leaving the opposite half in shadow for <strong>mystery & drama</strong>.'}</p>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'الضوء مستقيم على جانب واحد من الوجه والجانب الآخر في الظل بالكامل — يمنح <strong>سحراً وغموضاً ودراما</strong>.':'Light hits one side straight on, leaving the opposite half in shadow for <strong>mystery &amp; drama</strong>.'}</p>
             </div>
-            <div class="zine-sub p-4 text-center space-y-2 border-rose-500/40">
+            <div class="zine-sub p-3.5 text-center space-y-2 border-rose-500/40">
               ${lightingPhoto('rim', ar)}
               <h4 class="font-extrabold text-sm text-rose-500">${ar?'4. إضاءة الحافة (Rim Lighting)':'4. Rim Lighting'}</h4>
-              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'ضوء خلف الشخص متوجه للرأس لفصله عن الخلفية — <strong>لازم يكون أعلى وأقوى سطوعاً</strong> من الضوء اللي على الوش من قدام!':'Light behind subject aimed at the head to separate from background — <strong>must be higher & brighter</strong> than the front light!'}</p>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'ضوء خلف الشخص موجه للرأس لفصله عن الخلفية — <strong>يجب أن يكون أعلى وأقوى سطوعاً</strong> من الضوء الأمامي!':'Light behind subject aimed at the head to separate from background — <strong>must be higher &amp; brighter</strong> than the front light!'}</p>
+            </div>
+            <div class="zine-sub p-3.5 text-center space-y-2 border-emerald-500/45">
+              ${SVGS.loopLighting(ar)}
+              <h4 class="font-extrabold text-sm text-emerald-500">${ar?'5. إضاءة اللوب (Loop Lighting)':'5. Loop Lighting'}</h4>
+              <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">${ar?'توضع الإضاءة بزاوية خفيفة (~30–45°) وأعلى قليلاً من مستوى العين فترسم <strong>ظلاً صغيراً على شكل حلقة (Loop)</strong> تحت/بجانب الأنف <strong>لا يتصل بظل الخد</strong> (أخف درامياً من Rembrandt وأوسع استخداماً للوجوه).':'Light sits slightly above eye level at ~30–45°, casting a <strong>small curved loop shadow</strong> beside/under the nose that <strong>does NOT touch the cheek shadow</strong> (softer than Rembrandt).'}</p>
             </div>
           </div>
           <div class="zine-sub p-4 mt-3 space-y-2" id="lab-c9s4"></div>`
@@ -2085,7 +2222,7 @@
     ];
 
     /* =========================================================================
-       4. HEADER-ONLY CHEAT-SHEET DATA (NO Loop Lighting, NO optics jpg!)
+       4. HEADER-ONLY CHEAT-SHEET DATA (Includes Loop Lighting)
        ========================================================================= */
     const CHEAT_ITEMS = [
       { cat:'overrides', key:'Camera Obscura', arTitle:'الكاميرا أوبسكيورا (Camera Obscura)', enTitle:'Camera Obscura', ar:'أول كاميرا / أول كاميرا مظلمة في التاريخ (ابن الهيثم). كل ما الثقب يصغر الدقة بتزيد والصورة بتبان مقلوبة.', en:'First camera / first dark camera in history (Ibn al-Haytham). Smaller pinhole = sharper inverted image.' },
@@ -2101,7 +2238,8 @@
       { cat:'numbers', key:'years timeline history 1725 1802 1827 1835 1837 1839 1861 1884 1888 1900 1907 1935 1959 1969 1975 1991', arTitle:'تواريخ تاريخ الفوتوغرافيا', enTitle:'History Dates Cheat-Sheet', ar:'1725 شولز • 1802 دافي وويدجوود • 1827 نيبسي (أول صورة ثابتة) • 1835 تالبوت (Pos/Neg) • 1837 Daguerotype • 1839 هيرشل (تسمية) • 1861 ماكسويل (أول ملونة علمياً) • 1884 فيلم ملفوف • 1888 كوداك • 1900 براوني • 1907 أوتوكروم • 1935 كوداكروم • 1959 Nikon F • 1969 CCD • 1975 أول ديجيتال (0.01MP) • 1991 كوداك DCS', en:'1725 Schulze • 1802 Davy/Wedgwood • 1827 Niépce • 1835 Talbot • 1837 Daguerotype • 1839 Herschel • 1861 Maxwell • 1884 Roll film • 1888 Kodak • 1900 Brownie • 1907 Autochrome • 1935 Kodachrome • 1959 Nikon F • 1969 CCD • 1975 1st digital (0.01MP) • 1991 DCS' },
       { cat:'compare', key:'lenses wide normal telephoto zoom prime fisheye macro mirror 16 35 50 100', arTitle:'أنواع العدسات ونطاقاتها', enTitle:'Lens Types & Focal Ranges', ar:'• Wide-Angle: ثابتة 16–35mm (أساسي 16mm)\n• Normal: 43mm (24×36 mm)\n• Telephoto: ثابتة 50–200mm (أساسي 50mm)\n• Zoom: 18–55mm (الكل في واحد: 18 وايد + 35 برايم + 50 تيليفوتو)\n• Prime: 16–100mm (أساسي 35mm — بدون AF، يحتاج Focus Puller)\n• Fisheye: حتى 180° بتشويه منحني\n• Macro: 50 / 100 (أساسي) / 150mm (1:1 حقيقي، 3:1 تكبير ×3)\n• Mirror: انعكاس، بدون زيغ لوني، جودة عالية بالمركز حتى > f/1، بدون ديافراجم (ND Filters)', en:'• Wide-Angle: static 16–35mm (main 16mm)\n• Normal: 43mm\n• Telephoto: static 50–200mm (main 50mm)\n• Zoom: 18–55mm (all-in-one: 18/35/50)\n• Prime: 16–100mm (main 35mm — no AF, Focus Puller)\n• Fisheye: up to 180°, barrel distortion\n• Macro: 50/100 (main)/150mm (1:1 life, 3:1 = 3×)\n• Mirror: reflection, no CA, sharp center > f/1, no diaphragm (ND filters)' },
       { cat:'compare', key:'DSLR Mirrorless battery OVF EVF', arTitle:'DSLR vs Mirrorless', enTitle:'DSLR vs. Mirrorless', ar:'• DSLR: مرآة + منشور خماسي، OVF، أثقل، بطارية أطول، تصوير متتابع أبطأ، عدسات أقدم ومتنوعة.\n• Mirrorless: بدون مرآة، EVF/LCD، أخف وأصغر، بطارية أقصر، أسرع بالمتتابع، تتبع عين/وجه.', en:'• DSLR: mirror + pentaprism, OVF, heavier, longer battery, slower burst.\n• Mirrorless: no mirror, EVF/LCD, lighter, shorter battery, faster burst, eye/face AF.' },
-      { cat:'compare', key:'portrait butterfly rembrandt split rim', arTitle:'أساليب البورتريه الكلاسيكية الـ 4', enTitle:'4 Classical Portrait Styles', ar:'• Butterfly: قدام الوجه مباشرة ← ظل فراشة تحت الأنف.\n• Rembrandt: مثلث ضوء على الخد في الظل.\n• Split: نصف مضاء ونصف مظلم (دراما وغموض).\n• Rim: ضوء خلفي أعلى وأقوى من الأمامية لفصل الشخص عن الخلفية.', en:'• Butterfly: butterfly shadow under nose.\n• Rembrandt: triangle of light on shadowed cheek.\n• Split: half lit / half shadowed (mystery).\n• Rim: rear light higher & brighter than front light.' },
+      { cat:'compare', key:'portrait butterfly rembrandt split rim loop', arTitle:'أساليب البورتريه الكلاسيكية الـ 5', enTitle:'5 Classical Portrait Styles', ar:'• Butterfly: قدام الوجه مباشرة ← ظل فراشة تحت الأنف.\n• Rembrandt: مثلث ضوء على الخد في الظل.\n• Split: نصف مضاء ونصف مظلم (دراما وغموض).\n• Rim: ضوء خلفي أعلى وأقوى من الأمامية لفصل الشخص عن الخلفية.\n• Loop: إضاءة بزاوية ~30–45° ← ظل حلقة صغير بجانب الأنف لا يتصل بظل الخد.', en:'• Butterfly: butterfly shadow under nose.\n• Rembrandt: triangle of light on shadowed cheek.\n• Split: half lit / half shadowed (mystery).\n• Rim: rear light higher & brighter than front light.\n• Loop: key at ~30–45° casting a small nose shadow that does not connect to the cheek shadow.' },
+      { cat:'compare', key:'mirror lens concave convex reflection diagram IMG-20230123-WA0058', arTitle:'حالات المرايا والعدسات والعدسة المراوية', enTitle:'Mirrors, Lenses & Mirror Lens', ar:'• العدسة المراوية (Mirror): مرآة رئيسية + ثانوية + عنصر تصحيح ← بدون زيغ لوني، جودة عالية بالمركز (> f/1)، بدون ديافراجم (ND)، وبقعة داكنة بالمنتصف.\n• أشكال العدسات الـ 4: محدب الوجهين، مقعر الوجهين، محدب مستو، مقعر مستو.', en:'• Mirror lens: main mirror + secondary mirror + correction element → no CA, sharp center (> f/1), no diaphragm (ND), dark center spot.\n• 4 element shapes: biconvex, biconcave, plano-convex, plano-concave.' },
       { cat:'compare', key:'shots ELS LS American MS CU BCU ECU angles high low eye', arTitle:'أحجام اللقطات وزوايا الكاميرا', enTitle:'Shot Sizes & Camera Angles', ar:'• Establishing (ELS): المكان العام.\n• Long (LS): كامل الجسم.\n• American (MLS): تلتين الجسم للركب.\n• Medium (MS): للوسط.\n• CU: الوجه كامل • BCU: جزء (عين) • ECU: تفصيلة دقيقة (حدقة).\n• High Angle: ضآلة وانسحاق • Eye-level: موضوعية ومحايدة • Low Angle: سلطة وجبروت.', en:'• ELS: full setting • LS: full body • American: knees (2/3) • MS: waist • CU: face • BCU: eye/headline • ECU: pupil/word.\n• High: weakness • Eye-level: objective/neutral • Low: power.' }
     ];
 
@@ -2474,7 +2612,7 @@
                 ${ar ? 'ذاكر، جرّب، وادخل الامتحان وإنت واثق' : 'Study, Practice & Ace Your Photography Exam'}
               </h1>
               <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 max-w-xl mx-auto leading-relaxed">
-                ${ar ? '130 سؤال متدرج بمؤقتات حقيقية + شرح تفاعلي من 9 فصول و39 شريحة. استخدم زرار الملخص فوق للبحث السريع في أي وقت.' : '116 timed exam questions plus a 9-chapter, 39-slide interactive explainer. Use the Cheat-Sheet button in the header anytime.'}
+                ${ar ? '136 سؤال متدرج بمؤقتات حقيقية + شرح تفاعلي من 9 فصول و39 شريحة. استخدم زرار الملخص فوق للبحث السريع في أي وقت.' : '116 timed exam questions plus a 9-chapter, 39-slide interactive explainer. Use the Cheat-Sheet button in the header anytime.'}
               </p>
             </div>
 
